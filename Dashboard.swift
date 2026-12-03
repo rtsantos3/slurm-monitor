@@ -145,14 +145,16 @@ struct Dashboard<ClusterActions: View>: View {
     }
 
     private func queue(_ snapshot: Snapshot) -> some View {
+        let rows = RunningJob.hierarchy(snapshot.running)
         let writeMax = snapshot.running.lazy.compactMap(\.diskWriteBytes).max() ?? 0
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 9) {
                 Label("Running jobs · \(snapshot.running.count)", systemImage: "play.circle")
                     .font(.headline).foregroundStyle(monitorAccent)
                 if snapshot.running.isEmpty { empty("No running jobs") }
-                ForEach(snapshot.running) { job in
-                    runningRow(job, writeMax: writeMax)
+                ForEach(rows, id: \.id) { row in
+                    runningRow(row.job, writeMax: writeMax)
+                        .runningJobBranch(row)
                 }
                 Divider().padding(.vertical, 3)
                 Label("Pending jobs · \(snapshot.pending.count)", systemImage: "clock")

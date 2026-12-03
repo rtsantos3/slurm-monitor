@@ -231,6 +231,14 @@ ids=()
 while IFS='|' read -r id _; do
     if [[ $id =~ ^[0-9]+([_+][0-9]+)?$ ]]; then ids+=("$id"); fi
 done <<< "$running"
+if ((${#ids[@]} > 1)); then
+    # JobArrayID is squeue's %i (e.g. 42_2 or 44+1); JobID is the raw %A.
+    # Keep this optional lookup separate from the authoritative R,PD snapshot.
+    if submissions=$(squeue -h --array -u "$monitored" -t R \
+        -O 'JobArrayID:0|,AllocNodes:0|,AllocSID:0|,BatchHost:0|,SubmitTime:0|,StartTime:0|,WorkDir:0' 2>/dev/null); then
+        emit submissions "$submissions"
+    fi
+fi
 frame usage
 if ((${#ids[@]})); then
     if usage=$(sstat -n -P -a -j "$(join_ids "${ids[@]}")" -o JobID,MaxRSS,AveCPU,MaxDiskWrite 2>&1); then

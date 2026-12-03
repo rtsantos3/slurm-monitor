@@ -28,7 +28,7 @@ enum ReportParser {
         }
         let account = selected.account
         let stats = usage(sections["usage"])
-        let running: [RunningJob] = runningRows.compactMap { row in
+        var running: [RunningJob] = runningRows.compactMap { row in
             guard row.count >= 8, belongs(row, accountAt: 8, to: account), field(row, 2) == "RUNNING",
                   let cpus = nonnegativeInteger(field(row, 3)), !field(row, 0).isEmpty else { return nil }
             let id = field(row, 0)
@@ -38,6 +38,16 @@ enum ReportParser {
                               memoryBytes: memory(field(row, 4), cpus: cpus, nodes: nonnegativeInteger(field(row, 9))),
                               peakBytes: stat?.peakBytes, cpuTime: stat?.cpuTime.map { String($0.text) },
                               diskWriteBytes: stat?.diskWriteBytes)
+        }
+        if running.count > 1, let lines = sections["submissions"], !lines.isEmpty {
+            var eligibleIDs = Set(running.lazy.map(\.id))
+            // Legacy rows without an account can be displayed, but cannot establish a same-account edge.
+            for row in runningRows where field(row, 8) != account {
+                eligibleIDs.remove(String(field(row, 0)))
+            }
+            // Other accounts' allocations still count as rival candidates on a shared host.
+            let parents = SlurmSubmission.parentIDs(lines.compactMap(submission), runningIDs: eligibleIDs)
+            for i in running.indices { running[i].parentID = parents[running[i].id] }
         }
         let pending: [PendingJob] = pendingRows.compactMap { row in
             guard row.count >= 6, belongs(row, accountAt: 6, to: account),
@@ -114,6 +124,15 @@ enum ReportParser {
 
     private static func rows(_ section: [Substring]?) -> [[Substring]] {
         (section ?? []).map { $0.split(separator: "|", omittingEmptySubsequences: false) }
+    }
+
+    private static func submission(_ line: Substring) -> SlurmSubmission? {
+        let row = line.split(separator: "|", maxSplits: 6, omittingEmptySubsequences: false)
+        guard row.count >= 6, !field(row, 0).isEmpty else { return nil }
+        return SlurmSubmission(jobID: String(field(row, 0)), submitHost: String(field(row, 1)),
+                               session: String(field(row, 2)), batchHost: String(field(row, 3)),
+                               submitted: String(field(row, 4)), started: String(field(row, 5)),
+                               directory: String(field(row, 6)))
     }
 
     private static func trimmed(_ text: Substring) -> Substring {
