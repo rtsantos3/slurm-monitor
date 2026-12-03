@@ -2,7 +2,7 @@
 
 ## Goal
 
-Build a native macOS Slurm monitor. A WidgetKit desktop panel shows the selected cluster’s resource use. Click it to open the full panel. The menu-bar app reads the cluster over SSH. It never submits, cancels, or changes jobs or files.
+Build a native macOS Slurm monitor. The desktop widget and full panel share one overview. Click the widget to refresh the selected cluster. The menu-bar app reads the cluster over SSH. It never submits, cancels, or changes jobs or files.
 
 ## Start-up
 
@@ -64,7 +64,7 @@ Detect recurring jobs without a configured list when the login host allows readi
 ## Display
 
 - Offer one Slurm Monitor widget in Small, Medium, and Large. The menu-bar app must not open a second window on the desktop at startup.
-- Use the same panel design in each size. Where space permits, show resource limits, storage, trends, queue counts, recent failures, scheduled jobs, and individual job cards. Show the snapshot age. Click the widget to open the full panel for its cluster.
+- Use the same panel design in each size. Where space permits, show resource limits, storage, trends, queue counts, recent failures, scheduled jobs, and individual job cards. Show the snapshot age. A widget click refreshes the cluster; only an explicit dashboard action opens the full panel.
 - Select a cluster in the menu bar or dashboard. Register another cluster with **Add Cluster…**. Window settings and widget size do not change which jobs the collector reads.
 - The **Current** tab plots CPU, allocated RAM, and changes in Slurm's reported disk-write counters. It keeps up to two hours of samples per cluster. The write trend does not measure filesystem throughput.
 - **Account Limits and Use** includes storage. Use **Storage Settings** to enter absolute cluster paths and change the warning and cap, which default to 10 TB and 20 TB.

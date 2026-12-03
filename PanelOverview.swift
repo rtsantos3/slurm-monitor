@@ -6,12 +6,8 @@ struct PanelOverview: View {
     let state: MonitorState
     let now: Date
     let size: PanelOverviewSize
-    // Widgets have a fixed canvas. The full panel scrolls the entire queue.
-    var jobLimit: Int? = 2
-    var queueURL: URL? = nil
+    var scrollJobs = false
     var showHeading = true
-
-    private var full: Bool { size == .large && jobLimit == nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: size == .large ? 7 : 4) {
@@ -21,13 +17,14 @@ struct PanelOverview: View {
                 case .small:
                     account(snapshot)
                     queue(snapshot)
-                    failures(snapshot)
+                    running(snapshot, limit: 1)
+                    section("Scheduled", icon: "calendar") { scheduled(snapshot) }
                 case .medium, .large:
-                    HStack(alignment: .top, spacing: full ? 14 : size == .large ? 10 : 8) {
-                        VStack(alignment: .leading, spacing: full ? 9 : size == .large ? 6 : 3) {
+                    HStack(alignment: .top, spacing: size == .large ? 14 : 8) {
+                        VStack(alignment: .leading, spacing: size == .large ? 9 : 3) {
                             account(snapshot)
-                            if full { Divider() }
-                            PanelStorage(state: state, snapshot: snapshot, full: full, compact: size == .medium)
+                            if size == .large { Divider() }
+                            PanelStorage(state: state, snapshot: snapshot, full: size == .large, compact: size == .medium)
                             if size == .large {
                                 section("Trends", icon: "waveform") {
                                     ResourceTrends(samples: state.resourceHistory ?? [], interval: state.settings.interval)
@@ -37,29 +34,25 @@ struct PanelOverview: View {
                                     Text("\(snapshot.failures.count) jobs")
                                         .foregroundStyle(snapshot.failures.isEmpty ? Color.secondary : .red)
                                 }
+                            } else {
+                                queue(snapshot)
+                                failures(snapshot)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .topLeading)
-                        if !full { Divider() }
                         VStack(alignment: .leading, spacing: size == .large ? 6 : 3) {
-                            if full {
-                                ScrollView {
-                                    running(snapshot).padding(.trailing, 5)
-                                }
-                                .scrollIndicators(.visible)
+                            if scrollJobs {
+                                ScrollView { running(snapshot).padding(.trailing, 5) }
+                                    .scrollIndicators(.visible)
                             } else {
-                                running(snapshot)
-                                pending(snapshot)
-                            }
-                            if size == .medium {
-                                HStack(spacing: 5) {
-                                    failures(snapshot)
-                                    Spacer(minLength: 0)
-                                    scheduled(snapshot)
+                                ViewThatFits(in: .vertical) {
+                                    running(snapshot, limit: 3).fixedSize(horizontal: false, vertical: true)
+                                    running(snapshot, limit: 2).fixedSize(horizontal: false, vertical: true)
+                                    running(snapshot, limit: 1)
                                 }
-                            } else {
-                                section("Scheduled", icon: "calendar") { scheduled(snapshot) }
+                                Spacer(minLength: 0)
                             }
+                            section("Scheduled", icon: "calendar") { scheduled(snapshot) }
                         }
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
@@ -97,7 +90,7 @@ struct PanelOverview: View {
 
     private func account(_ snapshot: Snapshot) -> some View {
         section(size == .medium ? "Account limits" : "Account limits and use", icon: "gauge.with.dots.needle.50percent") {
-            AccountMeters(snapshot: snapshot, compactLabels: !full)
+            AccountMeters(snapshot: snapshot, compactLabels: size != .large)
         }
     }
 
@@ -115,53 +108,31 @@ struct PanelOverview: View {
     private func scheduled(_ snapshot: Snapshot) -> some View {
         let failed = snapshot.schedules.lazy.filter(\.lastRunFailed).count
         return VStack(alignment: .leading, spacing: 2) {
-            if size == .medium {
-                Label("\(snapshot.schedules.count)", systemImage: "calendar")
-                    .accessibilityLabel("\(snapshot.schedules.count) scheduled, \(failed) failed")
+            if snapshot.schedules.isEmpty {
+                Text("No scheduled jobs").foregroundStyle(.secondary)
             } else {
-                Text(failed == 0 ? "\(snapshot.schedules.count) jobs" : "\(failed) / \(snapshot.schedules.count) failed")
-                if !full, let notice = snapshot.cronNotice { Text(notice).foregroundStyle(.secondary).lineLimit(2) }
+                ForEach(snapshot.schedules.prefix(size == .large ? 3 : 1).indices, id: \.self) { i in
+                    let job = snapshot.schedules[i]
+                    Text(job.command).lineLimit(1).truncationMode(.middle)
+                        .foregroundStyle(job.lastRunFailed ? Color.red : .primary)
+                        .help("\(job.expression) · \(job.command)")
+                }
+                if failed > 0 { Text("\(failed) / \(snapshot.schedules.count) failed") }
             }
         }
         .foregroundStyle(failed == 0 ? Color.secondary : .red)
     }
 
-    private func running(_ snapshot: Snapshot) -> some View {
+    private func running(_ snapshot: Snapshot, limit: Int? = nil) -> some View {
         let jobs = snapshot.running
-        let count = full ? jobs.count : min(size == .medium || !snapshot.pending.isEmpty ? 1 : jobLimit ?? jobs.count, jobs.count)
-        let writeMax = size == .medium ? 0 : jobs.lazy.compactMap(\.diskWriteBytes).max() ?? 0
+        let count = min(limit ?? jobs.count, jobs.count)
+        let writeMax = size == .large ? jobs.lazy.compactMap(\.diskWriteBytes).max() ?? 0 : 0
         return queueSection("Running", icon: "play.circle", count: jobs.count, shown: count) {
             if jobs.isEmpty {
                 Text("No running jobs").foregroundStyle(.secondary)
             } else {
                 ForEach(jobs.prefix(count)) { job in
-                    RunningJobCell(job: job, writeMax: writeMax, compact: size == .medium)
-                }
-            }
-        }
-    }
-
-    private func pending(_ snapshot: Snapshot) -> some View {
-        let jobs = snapshot.pending
-        let count = full ? jobs.count : min(size == .medium ? 1 : snapshot.running.isEmpty ? 4 : 2, jobs.count)
-        return queueSection("Pending", icon: "hourglass", count: jobs.count, shown: count) {
-            ForEach(jobs.prefix(count)) { job in
-                if size == .medium {
-                    HStack(spacing: 3) {
-                        Text(job.name).lineLimit(1).truncationMode(.middle)
-                        Text(job.reason).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(job.name).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
-                        Text(job.reason).foregroundStyle(.secondary).lineLimit(full ? nil : 1)
-                        if full {
-                            Text("#\(job.id) · \(job.cpus) CPU · \(gib(job.memoryBytes))")
-                            if let start = job.start { Text("Start: \(start)") }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .combine)
+                    RunningJobCell(job: job, writeMax: writeMax, compact: size != .large)
                 }
             }
         }
@@ -174,13 +145,7 @@ struct PanelOverview: View {
                 Label("\(title) · \(count)", systemImage: icon).fontWeight(.semibold).foregroundStyle(monitorAccent)
                 if count > shown {
                     Spacer(minLength: 0)
-                    if let queueURL {
-                        Link("+\(count - shown) ↗", destination: queueURL)
-                            .buttonStyle(.plain).foregroundStyle(monitorTint)
-                            .accessibilityLabel("Open all \(count) \(title.lowercased()) jobs")
-                    } else {
-                        Text("+\(count - shown)").foregroundStyle(.secondary)
-                    }
+                    Text("+\(count - shown)").foregroundStyle(.secondary)
                 }
             }
             .lineLimit(1)
@@ -192,6 +157,37 @@ struct PanelOverview: View {
         VStack(alignment: .leading, spacing: size == .large ? 4 : 2) {
             Label(title, systemImage: icon).fontWeight(.semibold).foregroundStyle(monitorAccent).lineLimit(1)
             content()
+        }
+    }
+}
+
+// Fit the same panel to WidgetKit's fixed canvas; do not maintain a second set of cards.
+struct PanelWidgetCanvas: View {
+    let state: MonitorState
+    let now: Date
+    let size: PanelOverviewSize
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width: CGFloat = switch size {
+            case .small: 240
+            case .medium: 425
+            case .large: 480
+            }
+            let scale = min(1, proxy.size.width / width)
+            if scale > 0 {
+                VStack(alignment: .leading, spacing: 5) {
+                    PanelOverview(state: state, now: now, size: size)
+                    Spacer(minLength: 0)
+                    if size != .small && !state.settings.host.isEmpty {
+                        Label("Refresh", systemImage: "arrow.clockwise")
+                            .font(.system(size: 11)).foregroundStyle(monitorTint)
+                    }
+                }
+                .padding(size == .large ? 14 : 9)
+                .frame(width: proxy.size.width / scale, height: proxy.size.height / scale, alignment: .topLeading)
+                .scaleEffect(scale, anchor: .topLeading)
+            }
         }
     }
 }

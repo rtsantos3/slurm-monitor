@@ -15,7 +15,7 @@ make install
 
 1. **Set up SSH.** Connect in Terminal with `ssh user@login.example.org` or `ssh my-cluster`. Verify a new host fingerprint with your cluster administrator before accepting it. For a custom port, key, or jump host, set up an alias in `~/.ssh/config` and use that alias in Slurm Monitor.
 2. **Set up a cluster.** Open Slurm Monitor and enter the same SSH destination. Leave **Cluster user** and **Slurm account** blank to detect them, or fill them in to select a specific user and account. Select **Save & Connect**. If authentication is required, use **SSH Login…** and finish the OpenSSH prompts in Terminal.
-3. **Open the desktop panel.** Choose **Dashboard** in the menu bar. Use the size menu at the top right for Small, Medium, or Large. Open **Running** for the full queue; pending jobs follow running jobs in scheduler order. You do not need to pin an Apple widget to use the live panel.
+3. **Add the desktop widget.** Choose **Edit Widgets → Slurm Monitor** and select Small, Medium, or Large. Click the widget to refresh the cluster data without opening a window. For the full queue, logs, and settings, choose **Dashboard** from the menu bar. In **Running**, pending jobs follow running jobs in scheduler order.
 
 To monitor another cluster, choose **Add Cluster…** in the menu bar or dashboard. The widget follows the selected cluster. Keep the menu-bar app running to collect updates. macOS controls when it redraws the widget.
 

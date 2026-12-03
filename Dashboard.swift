@@ -28,7 +28,7 @@ struct Dashboard<ClusterActions: View>: View {
                 switch tab {
                 case .current:
                     TimelineView(.periodic(from: .now, by: 5)) { context in
-                        PanelOverview(state: store.state, now: context.date, size: size, jobLimit: nil, showHeading: false)
+                        PanelOverview(state: store.state, now: context.date, size: size, scrollJobs: true, showHeading: false)
                     }
                 case .running:
                     queue(snapshot)

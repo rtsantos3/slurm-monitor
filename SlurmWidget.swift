@@ -62,36 +62,11 @@ private struct SlurmWidgetView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            PanelOverview(state: entry.state, now: entry.date, size: size,
-                          queueURL: size == .small ? nil : MonitorLink.running(entry.id))
-                .frame(maxHeight: .infinity, alignment: .topLeading)
-            if size != .small {
-                HStack(spacing: 12) {
-                    action("Dashboard", "arrow.up.right.square", MonitorLink.dashboard(entry.id))
-                    Spacer(minLength: 0)
-                    if entry.state.snapshot != nil {
-                        action("Logs", "doc.text", MonitorLink.logs(entry.id))
-                        action("Cron", "calendar", MonitorLink.cron(entry.id))
-                    }
-                    if !entry.state.settings.host.isEmpty {
-                        action("Refresh", "arrow.clockwise", MonitorLink.refresh(entry.id))
-                    }
-                }
-                .font(.system(size: 10, weight: .medium))
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, size == .medium ? 8 : 11)
-        .redacted(reason: entry.isPlaceholder ? .placeholder : [])
-        .environment(\.colorScheme, .dark)
-        .containerBackground(monitorBackground, for: .widget)
-        .widgetURL(MonitorLink.dashboard(entry.id))
-    }
-
-    private func action(_ title: String, _ icon: String, _ url: URL) -> some View {
-        Link(destination: url) { Label(title, systemImage: icon).lineLimit(1) }
-            .buttonStyle(.plain).foregroundStyle(monitorTint)
+        PanelWidgetCanvas(state: entry.state, now: entry.date, size: size)
+            .redacted(reason: entry.isPlaceholder ? .placeholder : [])
+            .environment(\.colorScheme, .dark)
+            .containerBackground(monitorBackground, for: .widget)
+            .widgetURL(MonitorLink.refresh(entry.id))
     }
 }
 

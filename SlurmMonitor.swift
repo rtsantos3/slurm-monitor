@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-import WidgetKit
 
 @main
 struct SlurmMonitorApp: App {
@@ -32,25 +31,15 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
             else { _ = workspace.add(settings) }
         }
         workspace.start()
-        if workspace.active.state.settings.host.isEmpty {
+        if notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool == true,
+           workspace.active.state.settings.host.isEmpty {
             showDashboard(sheet: .connection)
-        } else if workspace.error != nil {
-            showDashboard()
-        } else if UserDefaults.standard.bool(forKey: "restoreMonitorPanel") {
-            WidgetCenter.shared.getCurrentConfigurations { result in
-                guard case let .success(configurations) = result,
-                      !configurations.contains(where: { $0.kind == monitorWidgetKind }) else { return }
-                Task { @MainActor in
-                    guard self.dashboard == nil, UserDefaults.standard.bool(forKey: "restoreMonitorPanel") else { return }
-                    self.showDashboard()
-                }
-            }
         }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        showDashboard()
-        return false
+        // Reopening the menu-bar app isn't a request for a dashboard.
+        false
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -74,6 +63,7 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
         if dashboard == nil {
             let window = DashboardWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 453),
                                          styleMask: [.closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
+            window.isRestorable = false
             window.isReleasedWhenClosed = false
             window.isOpaque = false
             window.backgroundColor = .clear
@@ -90,7 +80,6 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
             window.setFrameAutosaveName("SlurmDesktop")
             dashboard = window
         }
-        UserDefaults.standard.set(true, forKey: "restoreMonitorPanel")
         updateTitle()
         dashboard?.level = tab == .current && sheet == nil
             ? .init(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1) : .normal
@@ -112,7 +101,6 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func closeDashboard() {
-        UserDefaults.standard.set(false, forKey: "restoreMonitorPanel")
         dashboard?.close()
         dashboard = nil
     }
