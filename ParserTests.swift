@@ -9,7 +9,6 @@ struct ParserTests {
     @MainActor static func main() throws {
         try accountAndJobs()
         try jobCellsAndMinutes()
-        try runningHierarchy()
         try resourceTrends()
         try mcpReadsCachedJobs()
         try recentFailures()
@@ -96,59 +95,6 @@ struct ParserTests {
                    && MonitorSettings.intervalSeconds(forMinutes: .infinity) == nil
                    && MonitorSettings.intervalSeconds(forMinutes: 0) == nil,
                    "minute-based settings must preserve saved cadence and enforce the refresh bounds")
-    }
-
-    private static func runningHierarchy() throws {
-        let flat = """
-        42_1|worker|RUNNING|2|1G|0:10|batch|node-c|example-lab|1
-        13|unrelated|RUNNING|1|1G|0:10|batch|node-d|example-lab|1
-        21|controller|RUNNING|1|1G|0:20|batch|node-b|example-lab|1
-        42_2|worker|RUNNING|2|1G|0:10|batch|node-b|example-lab|1
-        11|launcher|RUNNING|1|1G|0:30|batch|node-a|example-lab|1
-        """
-        let base = report(running: flat)
-        let metadata = """
-        \n@@SLURM_MONITOR submissions
-        42_1|node-b|7|node-c|2026-12-02T10:15:00|2026-12-02T10:15:02
-        13|login|4|node-d|2026-12-02T10:00:00|2026-12-02T10:01:00
-        21|node-a|7|node-b|2026-12-02T10:10:00|2026-12-02T10:10:01
-        42_2|node-b|7|node-b|2026-12-02T10:14:00|2026-12-02T10:14:01
-        11|login|1|node-a|2026-12-02T10:00:00|2026-12-02T10:01:00
-        """
-        let snapshot = try ReportParser.parse(base + metadata, settings: settings(), now: now)
-        let rows = RunningJob.hierarchy(snapshot.running)
-        try expect(rows.map(\.id) == ["13", "11", "21", "42_1", "42_2"] && rows.map(\.depth) == [0, 0, 1, 2, 2],
-                   "running trees must put parents first, retain sibling order and distinguish sessions on different hosts")
-        try expect(snapshot.reservedCPUs == 7 && snapshot.running.first?.id == "42_1",
-                   "display grouping must not double-count jobs or change scheduler order in the snapshot")
-        let saved = try JSONDecoder().decode(Snapshot.self, from: JSONEncoder().encode(snapshot))
-        try expect(saved.running.first?.parentID == "21", "the widget cache must retain the inferred parent")
-        var legacyJob = try JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot.running[0])) as! [String: Any]
-        legacyJob.removeValue(forKey: "parentID")
-        let legacy = try JSONDecoder().decode(RunningJob.self, from: JSONSerialization.data(withJSONObject: legacyJob))
-        try expect(legacy.parentID == nil, "snapshots saved before grouping must remain readable")
-        let ambiguous = flat + "\n15|other|RUNNING|1|1G|0:20|batch|node-b|example-lab|1"
-        let collision = metadata + "\n15|login|55|node-b|2026-12-02T10:00:00|2026-12-02T10:01:00"
-        let mixed = try ReportParser.parse(report(running: ambiguous) + collision, settings: settings(), now: now)
-        try expect(mixed.running.filter { $0.id.hasPrefix("42_") }.allSatisfy { $0.parentID == nil },
-                   "two eligible jobs on a submit host must not produce a guessed parent")
-        func withDirectories(rival: String) -> String {
-            let paths = ["42_1": "/workflow/run/work/01", "42_2": "/workflow/run/work/02",
-                         "21": "/workflow/run", "15": rival, "13": "/other", "11": "/launch"]
-            return "\n" + collision.split(separator: "\n").map { line in
-                guard let id = line.split(separator: "|").first, let path = paths[String(id)] else { return String(line) }
-                return "\(line)|\(path)"
-            }.joined(separator: "\n")
-        }
-        let shared = try ReportParser.parse(report(running: ambiguous) + withDirectories(rival: "/workflow/ru"), settings: settings(), now: now)
-        try expect(shared.running.filter { $0.id.hasPrefix("42_") }.allSatisfy { $0.parentID == "21" },
-                   "on a shared host, match the enclosing directory, not a partial path component")
-        let tied = try ReportParser.parse(report(running: ambiguous) + withDirectories(rival: "/workflow/run"), settings: settings(), now: now)
-        try expect(tied.running.filter { $0.id.hasPrefix("42_") }.allSatisfy { $0.parentID == nil },
-                   "shared work directories must not break a genuine tie")
-        let old = try ReportParser.parse(base, settings: settings(), now: now)
-        try expect(RunningJob.hierarchy(old.running).map(\.id) == old.running.map(\.id),
-                   "missing optional metadata must keep the complete flat queue")
     }
 
     private static func resourceTrends() throws {

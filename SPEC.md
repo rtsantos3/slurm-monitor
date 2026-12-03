@@ -32,7 +32,7 @@ Connection rules:
 - One row per running job, with job ID, name, partition, node, elapsed time, CPUs, and requested memory.
 - Actual use: run `sstat -n -P -a -j <ids> -o JobID,MaxRSS,AveCPU` for the running job IDs. Show peak RSS against requested memory as a bar. If `sstat` gives no data for a job, show "n/a". Do not show 0.
 - Show Slurm's peak bytes written by one task (`sstat MaxDiskWrite`). The disk bar compares that value with the largest reported value among running jobs. It is not a transfer rate.
-- In the overview and Running tab, nest children below their inferred running parent. Slurm reports the submitting host and session, not a parent ID. Consider running allocations on that batch host that started before the first observed submission from the session. If several qualify, use one only when its working directory uniquely contains the session's job directories. Keep unresolved jobs at the top level and retain scheduler order among siblings. Do not change individual job IDs or count a job twice.
+- Keep array tasks and heterogeneous job components in scheduler order, with their individual job IDs.
 
 ### 3. Pending jobs
 

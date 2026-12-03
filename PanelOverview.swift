@@ -13,13 +13,11 @@ struct PanelOverview: View {
         VStack(alignment: .leading, spacing: size == .large ? 7 : 4) {
             if showHeading { heading }
             if let snapshot = state.snapshot {
-                let rows = RunningJob.hierarchy(snapshot.running)
-                let writeMax = size == .large ? snapshot.running.lazy.compactMap(\.diskWriteBytes).max() ?? 0 : 0
                 switch size {
                 case .small:
                     account(snapshot)
                     queue(snapshot)
-                    runningList(rows, writeMax: writeMax)
+                    running(snapshot, limit: 1)
                     section("Scheduled", icon: "calendar") { scheduled(snapshot) }
                 case .medium, .large:
                     HStack(alignment: .top, spacing: size == .large ? 14 : 8) {
@@ -43,7 +41,17 @@ struct PanelOverview: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         VStack(alignment: .leading, spacing: size == .large ? 6 : 3) {
-                            runningList(rows, writeMax: writeMax)
+                            if scrollJobs {
+                                ScrollView { running(snapshot).padding(.trailing, 5) }
+                                    .scrollIndicators(.visible)
+                            } else {
+                                ViewThatFits(in: .vertical) {
+                                    running(snapshot, limit: 3).fixedSize(horizontal: false, vertical: true)
+                                    running(snapshot, limit: 2).fixedSize(horizontal: false, vertical: true)
+                                    running(snapshot, limit: 1)
+                                }
+                                Spacer(minLength: 0)
+                            }
                             section("Scheduled", icon: "calendar") { scheduled(snapshot) }
                         }
                         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -115,32 +123,16 @@ struct PanelOverview: View {
         .foregroundStyle(failed == 0 ? Color.secondary : .red)
     }
 
-    @ViewBuilder
-    private func runningList(_ rows: [RunningJobRow], writeMax: Double) -> some View {
-        if scrollJobs {
-            ScrollView { running(rows, writeMax: writeMax).padding(.trailing, 5) }
-                .scrollIndicators(.visible)
-        } else if size == .small {
-            running(rows, writeMax: writeMax, limit: 1)
-        } else {
-            ViewThatFits(in: .vertical) {
-                running(rows, writeMax: writeMax, limit: 3).fixedSize(horizontal: false, vertical: true)
-                running(rows, writeMax: writeMax, limit: 2).fixedSize(horizontal: false, vertical: true)
-                running(rows, writeMax: writeMax, limit: 1)
-            }
-            Spacer(minLength: 0)
-        }
-    }
-
-    private func running(_ rows: [RunningJobRow], writeMax: Double, limit: Int? = nil) -> some View {
-        let visible = rows.prefix(limit ?? rows.count)
-        return queueSection("Running", icon: "play.circle", count: rows.count, shown: visible.count) {
-            if rows.isEmpty {
+    private func running(_ snapshot: Snapshot, limit: Int? = nil) -> some View {
+        let jobs = snapshot.running
+        let count = min(limit ?? jobs.count, jobs.count)
+        let writeMax = size == .large ? jobs.lazy.compactMap(\.diskWriteBytes).max() ?? 0 : 0
+        return queueSection("Running", icon: "play.circle", count: jobs.count, shown: count) {
+            if jobs.isEmpty {
                 Text("No running jobs").foregroundStyle(.secondary)
             } else {
-                ForEach(visible, id: \.id) { row in
-                    RunningJobCell(job: row.job, writeMax: writeMax, compact: size != .large)
-                        .runningJobBranch(row)
+                ForEach(jobs.prefix(count)) { job in
+                    RunningJobCell(job: job, writeMax: writeMax, compact: size != .large)
                 }
             }
         }
@@ -165,26 +157,6 @@ struct PanelOverview: View {
         VStack(alignment: .leading, spacing: size == .large ? 4 : 2) {
             Label(title, systemImage: icon).fontWeight(.semibold).foregroundStyle(monitorAccent).lineLimit(1)
             content()
-        }
-    }
-}
-
-extension View {
-    @ViewBuilder
-    func runningJobBranch(_ row: RunningJobRow) -> some View {
-        if row.depth > 0, let parentID = row.job.parentID {
-            let relationship = "Inferred parent: job #\(parentID)"
-            HStack(alignment: .top, spacing: 3) {
-                Image(systemName: "arrow.turn.down.right")
-                    .font(.system(size: 9)).foregroundStyle(.secondary)
-                    .padding(.top, 4)
-                    .accessibilityLabel(relationship)
-                    .help(relationship)
-                self
-            }
-            .padding(.leading, CGFloat(min(row.depth - 1, 3)) * 5)
-        } else {
-            self
         }
     }
 }

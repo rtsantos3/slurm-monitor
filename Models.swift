@@ -51,7 +51,6 @@ struct RunningJob: Codable, Identifiable, Sendable {
     let peakBytes: Double?
     let cpuTime: String?
     let diskWriteBytes: Double?
-    var parentID: String? = nil
 
     var elapsedMinutes: Double? { slurmDuration(elapsed[...]).map { $0 / 60 } }
 
@@ -64,7 +63,6 @@ struct RunningJob: Codable, Identifiable, Sendable {
 extension RunningJob {
     private enum CodingKeys: String, CodingKey {
         case id, name, partition, node, elapsed, cpus, memoryBytes, peakBytes, cpuTime, diskWriteBytes
-        case parentID
     }
 
     init(from decoder: any Decoder) throws {
@@ -79,91 +77,7 @@ extension RunningJob {
                   memoryBytes: try values.decodeIfPresent(Double.self, forKey: .memoryBytes),
                   peakBytes: try values.decodeIfPresent(Double.self, forKey: .peakBytes),
                   cpuTime: cpuTime.flatMap { slurmAverageCPUSeconds($0[...]) == nil ? nil : $0 },
-                  diskWriteBytes: try values.decodeIfPresent(Double.self, forKey: .diskWriteBytes),
-                  parentID: try values.decodeIfPresent(String.self, forKey: .parentID))
-    }
-}
-
-struct RunningJobRow: Identifiable {
-    let job: RunningJob
-    let depth: Int
-    var id: String { job.id }
-}
-
-extension RunningJob {
-    /// Display order only. The snapshot keeps its original scheduler order and accounting.
-    static func hierarchy(_ jobs: [RunningJob]) -> [RunningJobRow] {
-        guard jobs.contains(where: { $0.parentID != nil }) else {
-            return jobs.map { RunningJobRow(job: $0, depth: 0) }
-        }
-        let ids = Set(jobs.map(\.id))
-        var roots: [RunningJob] = [], children: [String: [RunningJob]] = [:]
-        for job in jobs {
-            if let parent = job.parentID, ids.contains(parent) {
-                children[parent, default: []].append(job)
-            } else {
-                roots.append(job)
-            }
-        }
-        var stack = roots.reversed().map { RunningJobRow(job: $0, depth: 0) }
-        var result: [RunningJobRow] = []
-        result.reserveCapacity(jobs.count)
-        while let row = stack.popLast() {
-            result.append(row)
-            if let nested = children[row.id] {
-                for child in nested.reversed() { stack.append(RunningJobRow(job: child, depth: row.depth + 1)) }
-            }
-        }
-        return result
-    }
-}
-
-struct SlurmSubmission {
-    let jobID, submitHost, session, batchHost, submitted, started, directory: String
-
-    private struct Session: Hashable {
-        let host, sid: String
-    }
-
-    // Slurm records the submitting session, not an explicit parent ID.
-    // Work directories can distinguish co-located controllers; names and ID order cannot.
-    static func parentIDs(_ metadata: [Self], runningIDs: Set<String>) -> [String: String] {
-        func timestamp(_ s: String) -> Bool { s.count == 19 && s[s.index(s.startIndex, offsetBy: 10)] == "T" }
-        func host(_ s: String) -> Bool { !s.isEmpty && !["(null)", "N/A", "Unknown", "None"].contains(s) }
-        var sessions: [Session: [Self]] = [:], allocations: [String: [Self]] = [:]
-        for m in metadata {
-            if host(m.batchHost), timestamp(m.started) {
-                allocations[m.batchHost, default: []].append(m)
-            }
-            if host(m.submitHost), let sid = UInt32(m.session), sid > 0,
-               timestamp(m.submitted), timestamp(m.started), m.submitted <= m.started {
-                sessions[Session(host: m.submitHost, sid: m.session), default: []].append(m)
-            }
-        }
-        var result: [String: String] = [:]
-        for (session, members) in sessions {
-            guard let candidates = allocations[session.host],
-                  let firstSubmit = members.lazy.map(\.submitted).min() else { continue }
-            let eligible = candidates.filter { $0.started < firstSubmit }
-            let parent: Self
-            if eligible.count == 1 {
-                parent = eligible[0]
-            } else {
-                guard eligible.count > 1, eligible.allSatisfy({ $0.directory.hasPrefix("/") }) else { continue }
-                let enclosing = eligible.filter { allocation in
-                    let dir = allocation.directory
-                    guard dir != "/" else { return false }
-                    let prefix = dir.hasSuffix("/") ? dir : dir + "/"
-                    return members.allSatisfy { $0.directory == dir || $0.directory.hasPrefix(prefix) }
-                }
-                guard enclosing.count == 1 else { continue }
-                parent = enclosing[0]
-            }
-            let candidate = parent.jobID
-            guard runningIDs.contains(candidate) else { continue }
-            for child in members where runningIDs.contains(child.jobID) { result[child.jobID] = candidate }
-        }
-        return result
+                  diskWriteBytes: try values.decodeIfPresent(Double.self, forKey: .diskWriteBytes))
     }
 }
 

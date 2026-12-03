@@ -17,8 +17,6 @@ make install
 2. **Set up a cluster.** Open Slurm Monitor and enter the same SSH destination. Leave **Cluster user** and **Slurm account** blank to detect them, or fill them in to select a specific user and account. Select **Save & Connect**. If authentication is required, use **SSH Login…** and finish the OpenSSH prompts in Terminal.
 3. **Add the desktop widget.** Choose **Edit Widgets → Slurm Monitor** and select Small, Medium, or Large. Click the widget to refresh the cluster data without opening a window. For the full queue, logs, and settings, choose **Dashboard** from the menu bar. In **Running**, pending jobs follow running jobs in scheduler order.
 
-Running jobs appear under their inferred parent. The monitor uses Slurm's submission host, session, and timing, and checks working directories when allocations share a host. Jobs without a unique match stay at the top level. Pending jobs stay below the running tree.
-
 To monitor another cluster, choose **Add Cluster…** in the menu bar or dashboard. The widget follows the selected cluster. Keep the menu-bar app running to collect updates. macOS controls when it redraws the widget.
 
 **Cluster differences:** If the suggested storage paths do not exist, enter your own absolute paths in **Storage Settings**. Storage measurement requires `du` and `timeout` (or `gtimeout`) on the login host. Cron entries, job logs, and per-job metrics depend on the commands, permissions, and accounting data your cluster provides.
