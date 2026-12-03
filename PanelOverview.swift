@@ -8,6 +8,7 @@ struct PanelOverview: View {
     let size: PanelOverviewSize
     var scrollJobs = false
     var showHeading = true
+    var isWidget = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: size == .large ? 7 : 4) {
@@ -15,19 +16,32 @@ struct PanelOverview: View {
             if let snapshot = state.snapshot {
                 switch size {
                 case .small:
-                    account(snapshot)
+                    if isWidget {
+                        optionalWidgetDetail { account(snapshot) }
+                    } else { account(snapshot) }
                     queue(snapshot)
-                    running(snapshot, limit: 1)
+                    if isWidget, let job = snapshot.running.first {
+                        Text(job.name).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
+                    } else if !isWidget { running(snapshot, limit: 1) }
                     section("Scheduled", icon: "calendar") { scheduled(snapshot) }
                 case .medium, .large:
                     HStack(alignment: .top, spacing: size == .large ? 14 : 8) {
-                        VStack(alignment: .leading, spacing: size == .large ? 9 : 3) {
+                        VStack(alignment: .leading, spacing: size == .large ? (isWidget ? 5 : 9) : 3) {
                             account(snapshot)
                             if size == .large { Divider() }
-                            PanelStorage(state: state, snapshot: snapshot, full: size == .large, compact: size == .medium)
+                            if isWidget && size == .large {
+                                PanelStorage(state: state, snapshot: snapshot, full: false, compact: true)
+                            } else if isWidget {
+                                optionalWidgetDetail {
+                                    PanelStorage(state: state, snapshot: snapshot, full: false, compact: true)
+                                }
+                            } else {
+                                PanelStorage(state: state, snapshot: snapshot, full: size == .large, compact: size == .medium)
+                            }
                             if size == .large {
                                 section("Trends", icon: "waveform") {
-                                    ResourceTrends(samples: state.resourceHistory ?? [], interval: state.settings.interval)
+                                    ResourceTrends(samples: state.resourceHistory ?? [], interval: state.settings.interval,
+                                                   labelSize: isWidget ? 12 : 10)
                                 }
                                 section("Queue", icon: "chart.bar.xaxis") { queue(snapshot) }
                                 section("Failures · 24h", icon: "exclamationmark.triangle") {
@@ -64,15 +78,27 @@ struct PanelOverview: View {
                     .lineLimit(size == .small ? 4 : nil)
             }
         }
-        .font(.system(size: size == .large ? 11 : 10))
+        .font(.system(size: isWidget ? 13 : size == .large ? 11 : 10))
         .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    // Give fixed widget space to the queue and schedule before optional details.
+    private func optionalWidgetDetail<Detail: View>(@ViewBuilder _ detail: () -> Detail) -> some View {
+        ViewThatFits(in: .vertical) {
+            detail().fixedSize(horizontal: false, vertical: true)
+            Color.clear.frame(height: 0)
+        }
+        .layoutPriority(-1)
     }
 
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                Label("SLURM MONITOR", systemImage: "server.rack")
-                    .fontWeight(.bold).tracking(0.5).foregroundStyle(monitorAccent)
+                Group {
+                    if isWidget && size == .small { Text("SLURM MONITOR") }
+                    else { Label("SLURM MONITOR", systemImage: "server.rack") }
+                }
+                .fontWeight(.bold).tracking(0.5).foregroundStyle(monitorAccent)
                 if size != .small {
                     Spacer(minLength: 3)
                     MonitorStatus(state: state, now: now)
@@ -89,8 +115,8 @@ struct PanelOverview: View {
     }
 
     private func account(_ snapshot: Snapshot) -> some View {
-        section(size == .medium ? "Account limits" : "Account limits and use", icon: "gauge.with.dots.needle.50percent") {
-            AccountMeters(snapshot: snapshot, compactLabels: size != .large)
+        section(size == .medium || isWidget ? "Account limits" : "Account limits and use", icon: "gauge.with.dots.needle.50percent") {
+            AccountMeters(snapshot: snapshot, compactLabels: isWidget || size != .large)
         }
     }
 
@@ -161,34 +187,23 @@ struct PanelOverview: View {
     }
 }
 
-// Fit the same panel to WidgetKit's fixed canvas; do not maintain a second set of cards.
+// Use the shared dashboard cards at native widget scale.
 struct PanelWidgetCanvas: View {
     let state: MonitorState
     let now: Date
     let size: PanelOverviewSize
 
     var body: some View {
-        GeometryReader { proxy in
-            let width: CGFloat = switch size {
-            case .small: 240
-            case .medium: 425
-            case .large: 480
-            }
-            let scale = min(1, proxy.size.width / width)
-            if scale > 0 {
-                VStack(alignment: .leading, spacing: 5) {
-                    PanelOverview(state: state, now: now, size: size)
-                    Spacer(minLength: 0)
-                    if size != .small && !state.settings.host.isEmpty {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                            .font(.system(size: 11)).foregroundStyle(monitorTint)
-                    }
-                }
-                .padding(size == .large ? 14 : 9)
-                .frame(width: proxy.size.width / scale, height: proxy.size.height / scale, alignment: .topLeading)
-                .scaleEffect(scale, anchor: .topLeading)
+        VStack(alignment: .leading, spacing: 4) {
+            PanelOverview(state: state, now: now, size: size, isWidget: true)
+            Spacer(minLength: 0)
+            if size == .large && !state.settings.host.isEmpty {
+                Label("Refresh", systemImage: "arrow.clockwise")
+                    .font(.system(size: 12)).foregroundStyle(monitorTint)
             }
         }
+        .padding(size == .small ? 9 : 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 

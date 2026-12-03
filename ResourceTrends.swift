@@ -3,6 +3,7 @@ import SwiftUI
 struct ResourceTrends: View {
     let samples: [ResourceSample]
     let interval: Int
+    var labelSize: CGFloat = 10
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -15,7 +16,7 @@ struct ResourceTrends: View {
                     .help("Change in Slurm's peak task write counters for jobs present in both samples. Not filesystem throughput.")
             }
         }
-        .font(.system(size: 10))
+        .font(.system(size: labelSize))
     }
 
     private func line(_ label: String, color: Color, value: KeyPath<ResourceSample, Double?>) -> some View {
@@ -30,7 +31,7 @@ struct ResourceTrends: View {
         let values = samples.map(value)
         let peak = values.compactMap { $0 }.max()
         return HStack(spacing: 5) {
-            Text(label).foregroundStyle(.secondary).frame(width: 36, alignment: .leading)
+            Text(label).foregroundStyle(.secondary).frame(width: labelSize * 3.6, alignment: .leading)
             if let peak {
                 Canvas { context, size in
                     guard let first = samples.first, let last = samples.last else { return }
