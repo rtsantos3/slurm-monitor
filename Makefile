@@ -15,11 +15,12 @@ MCP_SOURCES := Models.swift ClusterFiles.swift SlurmMCP.swift MCPMain.swift
 
 app: $(BUILD)/signed
 
-$(BUILD)/signed: $(APP_SOURCES) $(WIDGET_SOURCES) $(MCP_SOURCES) App-Info.plist Widget-Info.plist Widget.entitlements cluster-read.sh Makefile
+$(BUILD)/signed: $(APP_SOURCES) $(WIDGET_SOURCES) $(MCP_SOURCES) App-Info.plist Widget-Info.plist Widget.entitlements cluster-read.sh LICENSE Makefile
 	mkdir -p '$(APP)/Contents/MacOS' '$(APP)/Contents/Resources' '$(APP)/Contents/Helpers' '$(WIDGET)/Contents/MacOS'
 	cp App-Info.plist '$(APP)/Contents/Info.plist'
 	cp Widget-Info.plist '$(WIDGET)/Contents/Info.plist'
 	cp cluster-read.sh '$(APP)/Contents/Resources/cluster-read.sh'
+	cp LICENSE '$(APP)/Contents/Resources/LICENSE'
 	$(SWIFTC) $(SWIFTFLAGS) -O -o '$(APP)/Contents/MacOS/SlurmMonitor' $(APP_SOURCES)
 	$(SWIFTC) $(SWIFTFLAGS) -application-extension -Xlinker -e -Xlinker _NSExtensionMain -O -o '$(WIDGET)/Contents/MacOS/SlurmWidget' $(WIDGET_SOURCES)
 	$(SWIFTC) $(SWIFTFLAGS) -O -o '$(APP)/Contents/Helpers/SlurmMCP' $(MCP_SOURCES)

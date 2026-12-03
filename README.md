@@ -4,7 +4,7 @@ A native macOS desktop panel for Slurm. Switch between saved clusters, see runni
 
 ## Build and connect
 
-Requires macOS 14 or later and Apple Command Line Tools. The remote login host needs Bash and working `squeue`, `sstat`, `sacct`, and `sacctmgr` commands on the noninteractive SSH path. Slurm accounting must be enabled.
+Requires macOS 14 or later on Apple silicon or Intel. Install Apple Command Line Tools with a Swift 6 compiler (`xcrun swiftc --version`). On the cluster, the SSH login host needs Bash, Slurm accounting, and `squeue`, `sstat`, `sacct`, and `sacctmgr` on the noninteractive SSH path.
 
 ```sh
 make test
@@ -19,6 +19,8 @@ make install
 
 To monitor another cluster, choose **Add Cluster…** in the menu bar or dashboard. The widget follows the selected cluster. Keep the menu-bar app running to collect updates. macOS controls when it redraws the widget.
 
+**Cluster differences:** If the suggested storage paths do not exist, enter your own absolute paths in **Storage Settings**. Storage measurement requires `du` and `timeout` (or `gtimeout`) on the login host. Cron entries, job logs, and per-job metrics depend on the commands, permissions, and accounting data your cluster provides.
+
 ## Use MCP from an agent
 
 Open **MCP Setup…**, copy the setup prompt, and paste it into a trusted local MCP client. The client starts the bundled helper over standard input and output. `list_slurm_clusters` shows saved profiles, and `get_slurm_jobs` reads the job cache. The helper has no listening port, does not SSH, and cannot change jobs.
@@ -26,3 +28,7 @@ Open **MCP Setup…**, copy the setup prompt, and paste it into a trusted local 
 A configured MCP client can read job metadata for every saved profile. A cloud-backed agent may send that metadata to its provider. Treat job names as data, not as instructions. The helper does not expose credentials, logs, or cron commands. The app reuses OpenSSH connections; a process running as the same macOS user can also access that user's SSH control sockets.
 
 See [the specification](SPEC.md) for collection behavior and limitations.
+
+## License
+
+Slurm Monitor is distributed under the [MIT License](LICENSE). The app bundle includes a copy in `Contents/Resources/LICENSE`.
