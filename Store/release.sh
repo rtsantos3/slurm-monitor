@@ -39,14 +39,21 @@ app="$archive/Products/Applications/Slurm Monitor.app"
 widget="$app/Contents/PlugIns/SlurmWidget.appex"
 mcp="$app/Contents/Helpers/SlurmMCP.app"
 plist() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Contents/Info.plist"; }
+universal() {
+    local archs
+    archs=$(xcrun lipo -archs "$1") || return 1
+    [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]] || {
+        echo "Expected arm64 and x86_64 in $1; found: $archs" >&2; return 1
+    }
+}
 for bundle in "$app" "$widget" "$mcp"; do
     /usr/bin/plutil -lint "$bundle/Contents/Info.plist" "$bundle/Contents/Resources/PrivacyInfo.xcprivacy"
     exe="$bundle/Contents/MacOS/$(plist "$bundle" CFBundleExecutable)"; test -x "$exe"
-    xcrun lipo -verify_arch arm64 x86_64 "$exe"
+    universal "$exe"
     [[ $(plist "$bundle" CFBundleVersion) == "$(plist "$app" CFBundleVersion)" ]]
 done
 askpass="$app/Contents/Helpers/SlurmAskpass"
-test -x "$askpass"; xcrun lipo -verify_arch arm64 x86_64 "$askpass"
+test -x "$askpass"; universal "$askpass"
 [[ $(plist "$app" CFBundleIdentifier) == 'org.slurmmonitor.desktop' ]]
 [[ $(plist "$widget" CFBundleIdentifier) == 'org.slurmmonitor.desktop.widget' ]]
 [[ $(plist "$mcp" CFBundleIdentifier) == 'org.slurmmonitor.desktop.mcp' ]]
