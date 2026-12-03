@@ -11,6 +11,9 @@ struct ClusterMenu: View {
             HStack {
                 ClusterPicker(workspace: workspace, selected: store.id, select: app.selectCluster)
                 Spacer(minLength: 8)
+                #if APP_STORE
+                Button("Explore Offline Example", action: app.showReviewDemo)
+                #endif
                 Button("Add Cluster…", systemImage: "plus", action: app.addCluster)
             }.padding([.horizontal, .top], 12)
             TimelineView(.periodic(from: .now, by: 5)) { context in
@@ -34,6 +37,8 @@ struct ClusterMenu: View {
                     Button("SSH Login…") { store.authenticate() }
                         .disabled(store.state.settings.host.isEmpty || store.isWaitingForLogin)
                     Toggle("Launch at Login", isOn: Binding(get: { workspace.loginEnabled }, set: workspace.updateLogin))
+                    Link("Privacy Policy", destination: URL(string: "https://github.com/rtsantos3/slurm-monitor/blob/main/PRIVACY.md")!)
+                    Link("Support", destination: URL(string: "https://github.com/rtsantos3/slurm-monitor/issues")!)
                     Button("Quit Slurm Monitor") { NSApp.terminate(nil) }.keyboardShortcut("q")
                 }.fixedSize()
             }.padding([.horizontal, .bottom], 12)
@@ -49,6 +54,14 @@ struct ClusterMenu: View {
 struct ClusterDashboard: View {
     @Bindable var app: MonitorAppDelegate
     @ValueState private var confirmRemove = false
+
+    private var exploreExample: (() -> Void)? {
+        #if APP_STORE
+        return app.showReviewDemo
+        #else
+        return nil
+        #endif
+    }
 
     var body: some View {
         let workspace = app.workspace
@@ -84,6 +97,9 @@ struct ClusterDashboard: View {
                       openStorageSettings: { app.dashboardSheet = .storage },
                       onClose: app.closeDashboard) {
                 Button("Add Cluster…", systemImage: "plus", action: app.addCluster)
+                #if APP_STORE
+                Button("Explore Offline Example", action: app.showReviewDemo)
+                #endif
                 Button("MCP Setup…", systemImage: "link", action: app.showMCPSetup)
                 Button("Storage Settings…") { app.dashboardSheet = .storage }
                 Button("Remove Cluster…", role: .destructive) { confirmRemove = true }
@@ -97,11 +113,12 @@ struct ClusterDashboard: View {
         .sheet(item: $app.dashboardSheet) { sheet in
             switch sheet {
             case .add:
-                SetupView(title: "Add Slurm Cluster", settings: MonitorSettings(), save: app.saveNewCluster)
+                SetupView(title: "Add Slurm Cluster", settings: MonitorSettings(), exploreExample: exploreExample, save: app.saveNewCluster)
             case .connection, .storage:
                 SetupView(title: sheet == .connection ? "Connection Settings" : "Storage Settings · \(store.label)",
                           settings: store.state.settings, defaults: store.state.snapshot?.availablePaths ?? [],
-                          storageOnly: sheet == .storage) { settings in
+                          storageOnly: sheet == .storage, exploreExample: sheet == .connection ? exploreExample : nil) { settings in
+                    guard workspace.canConfigure() else { return false }
                     store.apply(settings)
                     app.updateTitle()
                     return true
@@ -145,7 +162,11 @@ struct MCPSetupPopup: View {
     @ValueState private var copyStatus = ""
 
     private var prompt: String {
+        #if APP_STORE
+        let executable = Bundle.main.bundleURL.appending(path: "Contents/Helpers/SlurmMCP.app/Contents/MacOS/SlurmMCP").path
+        #else
         let executable = Bundle.main.bundleURL.appending(path: "Contents/Helpers/SlurmMCP").path
+        #endif
         return """
         Set up the Slurm Monitor MCP server in this client, then use it for Slurm job checks instead of SSH.
 

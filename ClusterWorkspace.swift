@@ -10,19 +10,28 @@ final class ClusterWorkspace {
     var error: String?
     private(set) var loginEnabled = SMAppService.mainApp.status == .enabled
 
-    @ObservationIgnored private let files: ClusterFiles
+    @ObservationIgnored private let storage: Result<ClusterFiles, Error>
+    private var files: ClusterFiles { get throws { try storage.get() } }
     @ObservationIgnored private let loadError: String?
 
-    init(files: ClusterFiles = .live) {
-        self.files = files
+    init(files providedFiles: ClusterFiles? = nil) {
+        #if APP_STORE
+        storage = Result { try providedFiles ?? ClusterFiles.live }
+        #else
+        storage = .success(providedFiles ?? .live)
+        #endif
         do {
-            index = try files.open()
+            index = try storage.get().open()
             loadError = nil
         } catch {
             index = ClusterIndex()
             loadError = "Could not open saved clusters: \(error.localizedDescription)"
         }
         error = loadError
+        if let loadError {
+            stores = [makeStore(id: index.selected, state: MonitorState(error: loadError))]
+            return
+        }
         for id in index.ids {
             do { stores.append(makeStore(id: id, state: try files.read(id))) }
             catch { stores.append(makeStore(id: id, state: MonitorState(error: error.localizedDescription))) }
@@ -42,7 +51,13 @@ final class ClusterWorkspace {
         if save(next) { WidgetCenter.shared.reloadTimelines(ofKind: monitorWidgetKind) }
     }
 
+    func canConfigure() -> Bool {
+        if let loadError { error = loadError; return false }
+        return true
+    }
+
     func add(_ settings: MonitorSettings) -> MonitorStore? {
+        guard canConfigure() else { return nil }
         if let existing = stores.first(where: {
             let saved = $0.state.settings
             return saved.host == settings.host && saved.user == settings.user && saved.account == settings.account
@@ -60,7 +75,6 @@ final class ClusterWorkspace {
         var next = index
         next.add(id)
         do {
-            try checkWritable()
             try files.write(state, for: id)
             do { try files.write(next) } catch {
                 try? files.discardSnapshot(id)

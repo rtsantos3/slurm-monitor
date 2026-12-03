@@ -1,6 +1,7 @@
 #!/bin/bash
 
-# On the Mac, use the same native OpenSSH configuration for reads, probes and Terminal login.
+# Local distribution only: reuse native macOS SSH configuration and Terminal login.
+# The Store app invokes ssh directly and streams this resource only to the remote bash.
 if [[ $1 == ssh ]]; then
     destination=$2
     operation=$3

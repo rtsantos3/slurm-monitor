@@ -20,6 +20,9 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
     let workspace = ClusterWorkspace()
     private var dashboard: NSWindow?
     private var mcpSetupPanel: NSPanel?
+    #if APP_STORE
+    private(set) var reviewDemoStore: MonitorStore?
+    #endif
     var dashboardTab: DashboardTab = .current
     var dashboardSheet: DashboardSheet?
     private(set) var panelSize: PanelOverviewSize = .large
@@ -27,8 +30,12 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         if let settings = launchSettings() {
+            #if APP_STORE
+            _ = workspace.add(settings)
+            #else
             if workspace.active.state.settings.host.isEmpty { workspace.active.apply(settings) }
             else { _ = workspace.add(settings) }
+            #endif
         }
         workspace.start()
         if notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool == true,
@@ -36,6 +43,12 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
             showDashboard(sheet: .connection)
         }
     }
+
+    #if APP_STORE
+    func applicationWillTerminate(_ notification: Notification) {
+        StoreSSH.stopAll()
+    }
+    #endif
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         // Reopening the menu-bar app isn't a request for a dashboard.
@@ -56,10 +69,32 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func showDashboard(_ tab: DashboardTab = .current, for id: UUID? = nil, sheet: DashboardSheet? = nil) {
+        #if APP_STORE
+        reviewDemoStore = nil
+        #endif
         if let id { workspace.select(id) }
         workspace.active.refresh()
         dashboardTab = tab
         dashboardSheet = sheet
+        presentDashboard()
+    }
+
+    #if APP_STORE
+    func showReviewDemo() {
+        dashboardSheet = nil
+        dashboardTab = .current
+        reviewDemoStore = StoreReviewDemo.makeStore()
+        presentDashboard()
+    }
+
+    fileprivate func exitReviewDemo() {
+        reviewDemoStore = nil
+        dashboardTab = .current
+        presentDashboard()
+    }
+    #endif
+
+    private func presentDashboard() {
         if dashboard == nil {
             let window = DashboardWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 453),
                                          styleMask: [.closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
@@ -72,7 +107,11 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
             window.appearance = NSAppearance(named: .darkAqua)
             window.contentMinSize = NSSize(width: 380, height: 270)
             window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+            #if APP_STORE
+            let hosting = FirstClickHostingView(rootView: StorePanelRoot(app: self))
+            #else
             let hosting = FirstClickHostingView(rootView: ClusterDashboard(app: self))
+            #endif
             hosting.sizingOptions = []
             window.contentView = hosting
             if !window.setFrameUsingName("SlurmDesktop", force: true) { window.center() }
@@ -81,7 +120,7 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
             dashboard = window
         }
         updateTitle()
-        dashboard?.level = tab == .current && sheet == nil
+        dashboard?.level = dashboardTab == .current && dashboardSheet == nil
             ? .init(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1) : .normal
         NSApp.activate(ignoringOtherApps: true)
         dashboard?.makeKeyAndOrderFront(nil)
@@ -103,6 +142,9 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
     func closeDashboard() {
         dashboard?.close()
         dashboard = nil
+        #if APP_STORE
+        reviewDemoStore = nil
+        #endif
     }
 
     func addCluster() {
@@ -135,6 +177,12 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func updateTitle() {
+        #if APP_STORE
+        if reviewDemoStore != nil {
+            dashboard?.title = "Slurm Monitor — Offline Example"
+            return
+        }
+        #endif
         let store = workspace.active
         dashboard?.title = store.state.settings.host.isEmpty ? "Slurm Monitor" : "Slurm Monitor — \(store.label)"
     }
@@ -146,6 +194,12 @@ final class MonitorAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func selectCluster(_ id: UUID) {
+        #if APP_STORE
+        if reviewDemoStore != nil {
+            showDashboard(for: id)
+            return
+        }
+        #endif
         guard workspace.active.id != id else { return }
         dashboardSheet = nil
         workspace.select(id)
@@ -208,3 +262,19 @@ private struct MonitorBackdrop: NSViewRepresentable {
 
     func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }
+
+#if APP_STORE
+private struct StorePanelRoot: View {
+    @Bindable var app: MonitorAppDelegate
+
+    var body: some View {
+        if let example = app.reviewDemoStore {
+            StoreReviewDemoPanel(store: example, size: app.panelSize, tab: $app.dashboardTab,
+                                 onExit: app.exitReviewDemo, onClose: app.closeDashboard)
+                .background { MonitorGlass().clipShape(RoundedRectangle(cornerRadius: 14)) }
+        } else {
+            ClusterDashboard(app: app)
+        }
+    }
+}
+#endif

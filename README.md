@@ -2,7 +2,15 @@
 
 A native macOS desktop panel for Slurm. Switch between saved clusters, see running jobs and resource allocations, and open the dashboard for logs, storage, and scheduled jobs. The app reads through SSH. It does not submit or cancel jobs.
 
-## Build and connect
+The [Mac App Store release instructions](Store/RELEASE.md) cover the sandboxed build, Apple signing, listing, and submission. The source build below does not require an Apple Developer account. [Privacy policy](PRIVACY.md).
+
+## Connect with the Mac App Store build
+
+Open the menu-bar icon and choose **Explore Offline Example** to try the panel without an account. For live data, open **Connection Settings**, enter `user@login.example.org`, save, then choose **SSH Login…**. Compare the displayed host-key fingerprint with your cluster administrator’s before trusting it. Authentication happens in the app, not Terminal. Background refreshes never prompt.
+
+For a key, alias, custom port, or jump host, choose a trusted SSH folder in Connection Settings. The Store build reads keys and a simple `config` (`Host`, `HostName`, `User`, `Port`, `ProxyJump`, `IdentityFile`) with your permission. It does not use the system SSH agent, Keychain, `Include`, or `ProxyCommand`. If your usual config requires these, use a separate folder with the supported settings or build the Terminal-based version below. The Store build has its own host trust and job cache.
+
+## Build and connect from source
 
 Requires macOS 14 or later on Apple silicon or Intel. Install Apple Command Line Tools with a Swift 6 compiler (`xcrun swiftc --version`). On the cluster, the SSH login host needs Bash, Slurm accounting, and `squeue`, `sstat`, `sacct`, and `sacctmgr` on the noninteractive SSH path.
 

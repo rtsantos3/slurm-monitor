@@ -1,5 +1,8 @@
 import Darwin
 import Foundation
+#if APP_STORE
+import Security
+#endif
 
 struct ClusterIndex: Codable, Equatable, Sendable {
     static let original = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
@@ -28,12 +31,41 @@ struct ClusterIndex: Codable, Equatable, Sendable {
 }
 
 struct ClusterFiles: Sendable {
+    #if APP_STORE
+    static var live: Self { get throws { try appGroup(in: .main) } }
+
+    static func appGroup(in bundle: Bundle?) throws -> Self {
+        guard let id = bundle?.infoDictionary?["SlurmAppGroup"] as? String, !id.isEmpty, !id.contains("$") else {
+            throw GroupError.configuration
+        }
+        // On macOS even an unentitled process can receive a non-nil container URL.
+        guard let task = SecTaskCreateFromSelf(nil),
+              let groups = SecTaskCopyValueForEntitlement(task, "com.apple.security.application-groups" as CFString, nil) as? [String],
+              groups.contains(id) else { throw GroupError.entitlement }
+        let manager = FileManager.default
+        guard let root = manager.containerURL(forSecurityApplicationGroupIdentifier: id),
+              (try? root.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
+              manager.isReadableFile(atPath: root.path) else { throw GroupError.unavailable }
+        return Self(directory: root.appending(path: "Library/Application Support/Slurm Monitor", directoryHint: .isDirectory))
+    }
+
+    private enum GroupError: String, LocalizedError {
+        case configuration = "The SlurmAppGroup setting is missing or unresolved."
+        case entitlement = "This executable is not signed for the configured App Group."
+        case unavailable = "macOS could not open the shared App Group container."
+
+        var errorDescription: String? {
+            "\(rawValue) Reinstall Slurm Monitor from the Mac App Store. For a custom build, check the App Group signing settings."
+        }
+    }
+    #else
     static let live: Self = {
         // The extension's Foundation home directory can point into its sandbox.
         let home = getpwuid(getuid()).map { URL(fileURLWithPath: String(cString: $0.pointee.pw_dir), isDirectory: true) }
             ?? FileManager.default.homeDirectoryForCurrentUser
         return Self(directory: home.appending(path: "Library/Application Support/Slurm Monitor", directoryHint: .isDirectory))
     }()
+    #endif
 
     let directory: URL
     private var indexFile: URL { directory.appending(path: "profiles.json") }

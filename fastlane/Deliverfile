@@ -1,0 +1,42 @@
+# Metadata and screenshots only. Signing and build upload are separate Xcode steps.
+app_identifier 'org.slurmmonitor.desktop'
+platform 'osx'
+app_version '1.0'
+if %w[ASC_KEY_PATH ASC_KEY_ID ASC_ISSUER_ID].any? { |k| ENV.key?(k) }
+  api_key({
+    key_id: ENV.fetch('ASC_KEY_ID'), issuer_id: ENV.fetch('ASC_ISSUER_ID'),
+    filepath: File.expand_path(ENV.fetch('ASC_KEY_PATH'))
+  })
+end
+name({ 'en-US' => 'Slurm Monitor' })
+subtitle({ 'en-US' => 'Your cluster on your desktop' })
+description({ 'en-US' => <<~TEXT.strip })
+  See what your Slurm jobs are doing without keeping a terminal open. Slurm Monitor connects directly to your cluster over SSH and shows running and pending jobs, CPU and memory allocation, storage use, recent failures, and recurring jobs.
+
+  Add a Small, Medium, or Large desktop widget for a quick check. Open the dashboard from the menu bar to read the full queue, inspect a job's output, or switch clusters. When a connection is unavailable, the monitor keeps the last reading and shows its age.
+
+  Try the offline example without a cluster account. To monitor your own jobs, you need SSH access to a Slurm cluster with accounting enabled. Some metrics, logs, and schedules depend on your cluster's configuration and permissions. The app does not submit, cancel, or modify jobs.
+
+  No Slurm Monitor account, subscription, advertising, or analytics. Optional local MCP integration lets a client you choose read cached job metadata. This is an independent open-source client, not an official SchedMD product.
+TEXT
+keywords({ 'en-US' => 'HPC,scheduler,queue,SSH,cluster,jobs,compute,research,monitoring,widget' })
+support_url({ 'en-US' => 'https://github.com/rtsantos3/slurm-monitor/issues' })
+privacy_url({ 'en-US' => 'https://github.com/rtsantos3/slurm-monitor/blob/main/PRIVACY.md' })
+marketing_url({ 'en-US' => 'https://github.com/rtsantos3/slurm-monitor' })
+copyright '2026 Slurm Monitor contributors'
+primary_category 'UTILITIES'
+skip_binary_upload true
+submit_for_review(ENV['SUBMIT_REVIEW'] == '1')
+if ENV['SUBMIT_REVIEW'] == '1'
+  number = ENV.fetch('BUILD_NUMBER')
+  raise 'Set BUILD_NUMBER to the processed build number' unless /\A[1-9][0-9]*\z/.match?(number)
+  build_number number
+  skip_metadata true
+  skip_screenshots true
+end
+automatic_release false
+skip_app_version_update(ENV['SUBMIT_REVIEW'] == '1')
+force true
+# Do not delete existing App Store assets. Stage a new version before changing its screenshots.
+overwrite_screenshots false
+precheck_include_in_app_purchases false

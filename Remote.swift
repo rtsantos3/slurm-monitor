@@ -14,6 +14,12 @@ enum Remote {
         try await read("logs", settings: settings, timeout: 20, arguments: [jobID])
     }
 
+    #if APP_STORE
+    static func authenticate(_ settings: MonitorSettings) async throws {
+        let (status, text) = try await StoreSSH.run(settings.host, command: nil, script: nil, timeout: 300)
+        guard status == 0 else { throw ReadError.connection(text) }
+    }
+    #else
     static func authenticationCommand(_ settings: MonitorSettings) throws -> String {
         (["/bin/bash"] + (try transport("login", settings: settings))).map(shellQuote).joined(separator: " ")
     }
@@ -23,6 +29,7 @@ enum Remote {
               let result = try? await execute(arguments, input: nil, timeout: 5) else { return false }
         return result.status == 0
     }
+    #endif
 
     private static func read(_ mode: String, settings: MonitorSettings, timeout: Int, arguments extra: [String]? = nil) async throws -> String {
         let fields = [settings.user, settings.account] + (extra ?? settings.storagePaths)
@@ -32,10 +39,18 @@ enum Remote {
         guard settings.storagePaths.allSatisfy({ $0.hasPrefix("/") }) else {
             throw ReadError.invalidSettings("Storage paths must be absolute paths on the cluster.")
         }
+        let parameters = ([mode] + fields).map(shellQuote).joined(separator: " ")
+        #if APP_STORE
+        let command = "env BASH_ENV= ENV= bash --noprofile --norc -s -- " + parameters
+        guard let input = Bundle.main.url(forResource: "cluster-read", withExtension: "sh") else { throw ReadError.missingScript }
+        let (status, text) = try await StoreSSH.run(settings.host, command: command, script: input, timeout: timeout)
+        let result = Exit(status: status, text: text)
+        #else
+        let command = "bash -s -- " + parameters
         let arguments = try transport("read", settings: settings)
         let input = URL(fileURLWithPath: arguments[0])
-        let command = "bash -s -- " + ([mode] + fields).map(shellQuote).joined(separator: " ")
         let result = try await execute(arguments + [command], input: input, timeout: timeout)
+        #endif
         switch result.status {
         case 0: return result.text
         case 255: throw ReadError.connection(result.text)
@@ -43,6 +58,7 @@ enum Remote {
         }
     }
 
+    #if !APP_STORE
     private static func transport(_ mode: String, settings: MonitorSettings) throws -> [String] {
         let host = settings.host
         guard !host.isEmpty, !host.hasPrefix("-"),
@@ -55,6 +71,7 @@ enum Remote {
         }
         return [script.path, "ssh", host, mode]
     }
+    #endif
 
     private static func shellQuote(_ text: String) -> String {
         "'" + text.replacingOccurrences(of: "'", with: "'\"'\"'") + "'"
@@ -65,6 +82,7 @@ enum Remote {
         let text: String
     }
 
+    #if !APP_STORE
     private static func execute(_ arguments: [String], input: URL?, timeout: Int) async throws -> Exit {
         try Task.checkCancellation()
         let result: Exit = try await withCheckedThrowingContinuation { continuation in
@@ -124,6 +142,7 @@ enum Remote {
         return Exit(status: status, text: String(decoding: detail, as: UTF8.self)
             .trimmingCharacters(in: .whitespacesAndNewlines))
     }
+    #endif
 
     private enum ReadError: LocalizedError {
         case missingScript
@@ -137,8 +156,13 @@ enum Remote {
             case .missingScript: "The app bundle is missing cluster-read.sh. Reinstall Slurm Monitor."
             case .invalidSettings(let message): message
             case .connection(let detail):
+                #if APP_STORE
+                "SSH could not connect. For a new host, password or MFA, choose SSH Login… in Cluster Options."
+                    + (detail.isEmpty ? "" : "\n\(detail)")
+                #else
                 "SSH could not connect. If authentication is needed, sign in through Terminal from the app, then refresh."
                     + (detail.isEmpty ? "" : "\n\(detail)")
+                #endif
             case .cluster(let detail, let status):
                 detail.isEmpty ? "Cluster read failed (exit \(status))." : detail
             case .timeout(let seconds): "Cluster read timed out after \(seconds) seconds."

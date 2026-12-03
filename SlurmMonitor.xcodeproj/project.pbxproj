@@ -1,0 +1,681 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		E29B55B813C0F434B2287887 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F761D0EE8E5676C15B24285A /* Assets.xcassets */; };
+		4ACEE83277DEFB1F9A9FD480 /* Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C22811D8A39559C568A8D9 /* Cards.swift */; };
+		A4FEC437F814FFC90A4F39E9 /* Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C22811D8A39559C568A8D9 /* Cards.swift */; };
+		0FECED72858F478948F598D4 /* ClusterFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4F8DF76517095D1CAD0BAD /* ClusterFiles.swift */; };
+		16CF4F8E266AC3E2F7A5B7EF /* ClusterFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4F8DF76517095D1CAD0BAD /* ClusterFiles.swift */; };
+		98A3B2F8A76BA4F7EBD84B42 /* ClusterFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4F8DF76517095D1CAD0BAD /* ClusterFiles.swift */; };
+		DB4A40755D14D5B82B5B6F6F /* ClusterViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13E883F71EBCB4C55AAEDBD /* ClusterViews.swift */; };
+		1CDC918A92B1F6A8A587338E /* ClusterWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E416211FDBEAFAD0F0B932C /* ClusterWorkspace.swift */; };
+		5DB64141E932E43D1681C67B /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A77E6CD0C78D606DA2711C5F /* Dashboard.swift */; };
+		D50F7C691161CEF570C13849 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = D46EE92DA3DBFD8AFE175606 /* LICENSE */; };
+		E4C16D9EF238FC259DA9A8EB /* LogsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EAC4122C58610F59A34A8C7 /* LogsPanel.swift */; };
+		6D2AEF3F3EC32382C85E48D3 /* MCPMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = C83DB5702F1AD86255439C1C /* MCPMain.swift */; };
+		220DE0C60E460B6287A82509 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038C7C3C1DDCEDA0415A3373 /* Models.swift */; };
+		44DEE74996479C3CDA91A2B7 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038C7C3C1DDCEDA0415A3373 /* Models.swift */; };
+		B1C90C6DE193D8926B5517D0 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038C7C3C1DDCEDA0415A3373 /* Models.swift */; };
+		7AC750509ACF3D50336A58BD /* MonitorStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA017C8151CF6209D389F305 /* MonitorStore.swift */; };
+		235C1DA2112B76454C1F1473 /* PanelOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = F147243C6ED268C523A273E4 /* PanelOverview.swift */; };
+		BACC4AEABCC04FFB341B675B /* PanelOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = F147243C6ED268C523A273E4 /* PanelOverview.swift */; };
+		4F13D4D0CA47EA15F88C6096 /* Parser.swift in Sources */ = {isa = PBXBuildFile; fileRef = D591D9CDB036C6289FD635B0 /* Parser.swift */; };
+		0802BF4E6D068619411D8C79 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5300D3AF62F30E7A23B6FFBF /* PrivacyInfo.xcprivacy */; };
+		0D150E5FB3AC4DF85E8EABD6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5300D3AF62F30E7A23B6FFBF /* PrivacyInfo.xcprivacy */; };
+		6241D8A413B2A976DBDEC670 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5300D3AF62F30E7A23B6FFBF /* PrivacyInfo.xcprivacy */; };
+		DC0287ABEDB224B90DEE4E2E /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1FAD5E1324C6003CFBFFA90 /* Remote.swift */; };
+		3C0F0DEF5E9F934D99B4A41E /* ResourceTrends.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51CC4AD361AB2F3665B23737 /* ResourceTrends.swift */; };
+		AEA074A67F742BF0089CD6F0 /* ResourceTrends.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51CC4AD361AB2F3665B23737 /* ResourceTrends.swift */; };
+		4A00B6C38D0C35A84D985F0F /* SlurmAskpass in Embed Helpers */ = {isa = PBXBuildFile; fileRef = 7D78BCC5755A2043A52C5A8E /* SlurmAskpass */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		44FC7BFB27E6C5E22FF9A2D1 /* SlurmMCP.app in Embed Helpers */ = {isa = PBXBuildFile; fileRef = A19EE0E411C34F047931E535 /* SlurmMCP.app */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		F777FA633DD354A340EF9777 /* SlurmMCP.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF7E692A6CAB2280DD5AEEEC /* SlurmMCP.swift */; };
+		BD2BAB37B76099EB19681CBE /* SlurmMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20DA4EC86577E1B453730236 /* SlurmMonitor.swift */; };
+		A60C99C912D23B91755E40FE /* SlurmWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 1430A0D3C9799C3FBD921C7D /* SlurmWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		005F6FF04DF0E3CEB660E730 /* SlurmWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08CDEF2F551466D2D0F3F2D /* SlurmWidget.swift */; };
+		F39A4CB856BA40204422B113 /* StoreAskpass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 027A714543B2C0AB193242F3 /* StoreAskpass.swift */; };
+		52238EFCBEC3976ECD38113E /* StoreReviewDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = C57E5FA1B9E2467E3364CDA0 /* StoreReviewDemo.swift */; };
+		67AF52809511C759ADDB6D24 /* StoreSSH.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41181BA6B39104EAB7EEAA35 /* StoreSSH.swift */; };
+		BE359F8F5A5BC91450B0B237 /* cluster-read.sh in Resources */ = {isa = PBXBuildFile; fileRef = 81CC61443B11F054C67DEEC4 /* cluster-read.sh */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F7C31EFF79A6EE943C958181 /* SlurmAskpass */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 007FBF25E6166F4BF89346EE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8183ECE9CBF912315C6D3E17 /* SlurmAskpass */;
+			remoteInfo = SlurmAskpass;
+		};
+		CDB066D8AF008C1A3CD21891 /* SlurmMCP */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 007FBF25E6166F4BF89346EE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 96991E00C403013C2C3C9E6D /* SlurmMCP */;
+			remoteInfo = SlurmMCP;
+		};
+		3B50BD7D1FCBB23E68F3FC3B /* SlurmWidget */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 007FBF25E6166F4BF89346EE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9F299A618B7B629CB5123658 /* SlurmWidget */;
+			remoteInfo = SlurmWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		69F677E18FDB0785C09B738F /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A60C99C912D23B91755E40FE /* SlurmWidget.appex in Embed App Extensions */,
+			);
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2E3AEEFC7870CEFAF56B124E /* Embed Helpers */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				44FC7BFB27E6C5E22FF9A2D1 /* SlurmMCP.app in Embed Helpers */,
+				4A00B6C38D0C35A84D985F0F /* SlurmAskpass in Embed Helpers */,
+			);
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			name = "Embed Helpers";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		FA56492B9EEAF3D8DCAE1788 /* App-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "App-Info.plist"; sourceTree = "<group>"; };
+		F761D0EE8E5676C15B24285A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		23C22811D8A39559C568A8D9 /* Cards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cards.swift; sourceTree = "<group>"; };
+		CD4F8DF76517095D1CAD0BAD /* ClusterFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClusterFiles.swift; sourceTree = "<group>"; };
+		B13E883F71EBCB4C55AAEDBD /* ClusterViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClusterViews.swift; sourceTree = "<group>"; };
+		3E416211FDBEAFAD0F0B932C /* ClusterWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClusterWorkspace.swift; sourceTree = "<group>"; };
+		A77E6CD0C78D606DA2711C5F /* Dashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dashboard.swift; sourceTree = "<group>"; };
+		B7394A60A03367D38A0344F9 /* ExportOptions.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = ExportOptions.plist; sourceTree = "<group>"; };
+		D46EE92DA3DBFD8AFE175606 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		4EAC4122C58610F59A34A8C7 /* LogsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsPanel.swift; sourceTree = "<group>"; };
+		0FB14027A14692064578C93B /* MCP-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "MCP-Info.plist"; sourceTree = "<group>"; };
+		C83DB5702F1AD86255439C1C /* MCPMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPMain.swift; sourceTree = "<group>"; };
+		038C7C3C1DDCEDA0415A3373 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		BA017C8151CF6209D389F305 /* MonitorStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorStore.swift; sourceTree = "<group>"; };
+		F147243C6ED268C523A273E4 /* PanelOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelOverview.swift; sourceTree = "<group>"; };
+		D591D9CDB036C6289FD635B0 /* Parser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parser.swift; sourceTree = "<group>"; };
+		5300D3AF62F30E7A23B6FFBF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		E1FAD5E1324C6003CFBFFA90 /* Remote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote.swift; sourceTree = "<group>"; };
+		51CC4AD361AB2F3665B23737 /* ResourceTrends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceTrends.swift; sourceTree = "<group>"; };
+		1BA663A2F37221A7F9F312BE /* Slurm Monitor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Slurm Monitor.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		7D78BCC5755A2043A52C5A8E /* SlurmAskpass */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = SlurmAskpass; sourceTree = BUILT_PRODUCTS_DIR; };
+		3A4C823D4F2FD7A91F869054 /* SlurmAskpass.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SlurmAskpass.entitlements; sourceTree = "<group>"; };
+		A19EE0E411C34F047931E535 /* SlurmMCP.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SlurmMCP.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF7E692A6CAB2280DD5AEEEC /* SlurmMCP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlurmMCP.swift; sourceTree = "<group>"; };
+		A299E82A8A624573B0F476C7 /* SlurmMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SlurmMonitor.entitlements; sourceTree = "<group>"; };
+		20DA4EC86577E1B453730236 /* SlurmMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlurmMonitor.swift; sourceTree = "<group>"; };
+		1430A0D3C9799C3FBD921C7D /* SlurmWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SlurmWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C08CDEF2F551466D2D0F3F2D /* SlurmWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlurmWidget.swift; sourceTree = "<group>"; };
+		F0C2DC9DCAFDD44C807CBD9D /* SnapshotReaders.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SnapshotReaders.entitlements; sourceTree = "<group>"; };
+		027A714543B2C0AB193242F3 /* StoreAskpass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreAskpass.swift; sourceTree = "<group>"; };
+		C57E5FA1B9E2467E3364CDA0 /* StoreReviewDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreReviewDemo.swift; sourceTree = "<group>"; };
+		41181BA6B39104EAB7EEAA35 /* StoreSSH.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreSSH.swift; sourceTree = "<group>"; };
+		08C694FFF14A013ED4C3EFFC /* Widget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widget-Info.plist"; sourceTree = "<group>"; };
+		81CC61443B11F054C67DEEC4 /* cluster-read.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "cluster-read.sh"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6DA992BD8DE6AF1F633198B2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB78DFBBB60CD2B62BEE0D1D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E239C5C2A5644F82D09954B4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF27F9640BBF3E32BD212778 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6EEA5CFF0E65348E4776927F /* Build */ = {
+			isa = PBXGroup;
+			children = (
+				FA56492B9EEAF3D8DCAE1788 /* App-Info.plist */,
+				B7394A60A03367D38A0344F9 /* ExportOptions.plist */,
+				0FB14027A14692064578C93B /* MCP-Info.plist */,
+				3A4C823D4F2FD7A91F869054 /* SlurmAskpass.entitlements */,
+				A299E82A8A624573B0F476C7 /* SlurmMonitor.entitlements */,
+				F0C2DC9DCAFDD44C807CBD9D /* SnapshotReaders.entitlements */,
+				08C694FFF14A013ED4C3EFFC /* Widget-Info.plist */,
+			);
+			path = Build;
+			sourceTree = "<group>";
+		};
+		AD56806BBFA056E1A3E54F8D /* Main Group */ = {
+			isa = PBXGroup;
+			children = (
+				23C22811D8A39559C568A8D9 /* Cards.swift */,
+				CD4F8DF76517095D1CAD0BAD /* ClusterFiles.swift */,
+				B13E883F71EBCB4C55AAEDBD /* ClusterViews.swift */,
+				3E416211FDBEAFAD0F0B932C /* ClusterWorkspace.swift */,
+				A77E6CD0C78D606DA2711C5F /* Dashboard.swift */,
+				D46EE92DA3DBFD8AFE175606 /* LICENSE */,
+				4EAC4122C58610F59A34A8C7 /* LogsPanel.swift */,
+				C83DB5702F1AD86255439C1C /* MCPMain.swift */,
+				038C7C3C1DDCEDA0415A3373 /* Models.swift */,
+				BA017C8151CF6209D389F305 /* MonitorStore.swift */,
+				F147243C6ED268C523A273E4 /* PanelOverview.swift */,
+				D591D9CDB036C6289FD635B0 /* Parser.swift */,
+				E1FAD5E1324C6003CFBFFA90 /* Remote.swift */,
+				51CC4AD361AB2F3665B23737 /* ResourceTrends.swift */,
+				AF7E692A6CAB2280DD5AEEEC /* SlurmMCP.swift */,
+				20DA4EC86577E1B453730236 /* SlurmMonitor.swift */,
+				C08CDEF2F551466D2D0F3F2D /* SlurmWidget.swift */,
+				027A714543B2C0AB193242F3 /* StoreAskpass.swift */,
+				41181BA6B39104EAB7EEAA35 /* StoreSSH.swift */,
+				81CC61443B11F054C67DEEC4 /* cluster-read.sh */,
+				69A1D29809E09C5C5C53CC0E /* Store */,
+				B5B60293C21881B37D9635C7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B5B60293C21881B37D9635C7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1BA663A2F37221A7F9F312BE /* Slurm Monitor.app */,
+				1430A0D3C9799C3FBD921C7D /* SlurmWidget.appex */,
+				A19EE0E411C34F047931E535 /* SlurmMCP.app */,
+				7D78BCC5755A2043A52C5A8E /* SlurmAskpass */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		69A1D29809E09C5C5C53CC0E /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				F761D0EE8E5676C15B24285A /* Assets.xcassets */,
+				5300D3AF62F30E7A23B6FFBF /* PrivacyInfo.xcprivacy */,
+				C57E5FA1B9E2467E3364CDA0 /* StoreReviewDemo.swift */,
+				6EEA5CFF0E65348E4776927F /* Build */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8183ECE9CBF912315C6D3E17 /* SlurmAskpass */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9115DFAA305FF8DA0F2795BB /* Build configuration list for PBXNativeTarget SlurmAskpass */;
+			buildPhases = (
+				C9073A15EE9B42D49AA4F74E /* Sources */,
+				6DA992BD8DE6AF1F633198B2 /* Frameworks */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = SlurmAskpass;
+			productName = SlurmAskpass;
+			productReference = 7D78BCC5755A2043A52C5A8E /* SlurmAskpass */;
+			productType = "com.apple.product-type.tool";
+		};
+		96991E00C403013C2C3C9E6D /* SlurmMCP */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 13040F11C590CC21C947CDBC /* Build configuration list for PBXNativeTarget SlurmMCP */;
+			buildPhases = (
+				041E082D60527E1073540CD2 /* Sources */,
+				FF27F9640BBF3E32BD212778 /* Frameworks */,
+				3BF8B5BBEBD8B6D9E63A3E89 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = SlurmMCP;
+			productName = SlurmMCP;
+			productReference = A19EE0E411C34F047931E535 /* SlurmMCP.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C12081BB619618F7EECD425E /* SlurmMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB6F8449A12B9C590AFF21E2 /* Build configuration list for PBXNativeTarget SlurmMonitor */;
+			buildPhases = (
+				7FDBBD3B889A5A18E8B0BF13 /* Sources */,
+				E239C5C2A5644F82D09954B4 /* Frameworks */,
+				80D1360CF6E1D8C401EFD48D /* Resources */,
+				69F677E18FDB0785C09B738F /* Embed App Extensions */,
+				2E3AEEFC7870CEFAF56B124E /* Embed Helpers */,
+			);
+			buildRules = ();
+			dependencies = (
+				834D68E331651AFEE31F3D05 /* SlurmWidget */,
+				6E145C5B7115767293F70E62 /* SlurmMCP */,
+				20F5AB742FD89599C4A11ED8 /* SlurmAskpass */,
+			);
+			name = SlurmMonitor;
+			productName = SlurmMonitor;
+			productReference = 1BA663A2F37221A7F9F312BE /* Slurm Monitor.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9F299A618B7B629CB5123658 /* SlurmWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 100F8A8C3509F1A9AFE23045 /* Build configuration list for PBXNativeTarget SlurmWidget */;
+			buildPhases = (
+				E2EE56B7D01BEEA0037114CF /* Sources */,
+				DB78DFBBB60CD2B62BEE0D1D /* Frameworks */,
+				A337668CCC7C5AF18EE400F1 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = SlurmWidget;
+			productName = SlurmWidget;
+			productReference = 1430A0D3C9799C3FBD921C7D /* SlurmWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		007FBF25E6166F4BF89346EE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					C12081BB619618F7EECD425E /* SlurmMonitor */ = {
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.Sandbox = {
+								enabled = 1;
+							};
+							com.apple.HardenedRuntime = {
+								enabled = 1;
+							};
+							com.apple.ApplicationGroups.Mac = {
+								enabled = 1;
+							};
+						};
+					};
+					9F299A618B7B629CB5123658 /* SlurmWidget */ = {
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.Sandbox = {
+								enabled = 1;
+							};
+							com.apple.HardenedRuntime = {
+								enabled = 1;
+							};
+							com.apple.ApplicationGroups.Mac = {
+								enabled = 1;
+							};
+						};
+					};
+					96991E00C403013C2C3C9E6D /* SlurmMCP */ = {
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.Sandbox = {
+								enabled = 1;
+							};
+							com.apple.HardenedRuntime = {
+								enabled = 1;
+							};
+							com.apple.ApplicationGroups.Mac = {
+								enabled = 1;
+							};
+						};
+					};
+					8183ECE9CBF912315C6D3E17 /* SlurmAskpass */ = {
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.Sandbox = {
+								enabled = 1;
+							};
+							com.apple.HardenedRuntime = {
+								enabled = 1;
+							};
+						};
+					};
+				};
+			};
+			buildConfigurationList = EA0E93DA8C4662C642EDDBE6 /* Build configuration list for PBXProject SlurmMonitor */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AD56806BBFA056E1A3E54F8D /* Main Group */;
+			productRefGroup = B5B60293C21881B37D9635C7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C12081BB619618F7EECD425E /* SlurmMonitor */,
+				9F299A618B7B629CB5123658 /* SlurmWidget */,
+				96991E00C403013C2C3C9E6D /* SlurmMCP */,
+				8183ECE9CBF912315C6D3E17 /* SlurmAskpass */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3BF8B5BBEBD8B6D9E63A3E89 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0D150E5FB3AC4DF85E8EABD6 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		80D1360CF6E1D8C401EFD48D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D50F7C691161CEF570C13849 /* LICENSE in Resources */,
+				BE359F8F5A5BC91450B0B237 /* cluster-read.sh in Resources */,
+				E29B55B813C0F434B2287887 /* Assets.xcassets in Resources */,
+				0802BF4E6D068619411D8C79 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A337668CCC7C5AF18EE400F1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6241D8A413B2A976DBDEC670 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		041E082D60527E1073540CD2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				44DEE74996479C3CDA91A2B7 /* Models.swift in Sources */,
+				0FECED72858F478948F598D4 /* ClusterFiles.swift in Sources */,
+				F777FA633DD354A340EF9777 /* SlurmMCP.swift in Sources */,
+				6D2AEF3F3EC32382C85E48D3 /* MCPMain.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7FDBBD3B889A5A18E8B0BF13 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				220DE0C60E460B6287A82509 /* Models.swift in Sources */,
+				98A3B2F8A76BA4F7EBD84B42 /* ClusterFiles.swift in Sources */,
+				A4FEC437F814FFC90A4F39E9 /* Cards.swift in Sources */,
+				AEA074A67F742BF0089CD6F0 /* ResourceTrends.swift in Sources */,
+				235C1DA2112B76454C1F1473 /* PanelOverview.swift in Sources */,
+				4F13D4D0CA47EA15F88C6096 /* Parser.swift in Sources */,
+				DC0287ABEDB224B90DEE4E2E /* Remote.swift in Sources */,
+				7AC750509ACF3D50336A58BD /* MonitorStore.swift in Sources */,
+				1CDC918A92B1F6A8A587338E /* ClusterWorkspace.swift in Sources */,
+				5DB64141E932E43D1681C67B /* Dashboard.swift in Sources */,
+				DB4A40755D14D5B82B5B6F6F /* ClusterViews.swift in Sources */,
+				E4C16D9EF238FC259DA9A8EB /* LogsPanel.swift in Sources */,
+				BD2BAB37B76099EB19681CBE /* SlurmMonitor.swift in Sources */,
+				67AF52809511C759ADDB6D24 /* StoreSSH.swift in Sources */,
+				52238EFCBEC3976ECD38113E /* StoreReviewDemo.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C9073A15EE9B42D49AA4F74E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F39A4CB856BA40204422B113 /* StoreAskpass.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2EE56B7D01BEEA0037114CF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1C90C6DE193D8926B5517D0 /* Models.swift in Sources */,
+				16CF4F8E266AC3E2F7A5B7EF /* ClusterFiles.swift in Sources */,
+				4ACEE83277DEFB1F9A9FD480 /* Cards.swift in Sources */,
+				3C0F0DEF5E9F934D99B4A41E /* ResourceTrends.swift in Sources */,
+				BACC4AEABCC04FFB341B675B /* PanelOverview.swift in Sources */,
+				005F6FF04DF0E3CEB660E730 /* SlurmWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		20F5AB742FD89599C4A11ED8 /* SlurmAskpass */ = {
+			isa = PBXTargetDependency;
+			target = 8183ECE9CBF912315C6D3E17 /* SlurmAskpass */;
+			targetProxy = F7C31EFF79A6EE943C958181 /* SlurmAskpass */;
+		};
+		6E145C5B7115767293F70E62 /* SlurmMCP */ = {
+			isa = PBXTargetDependency;
+			target = 96991E00C403013C2C3C9E6D /* SlurmMCP */;
+			targetProxy = CDB066D8AF008C1A3CD21891 /* SlurmMCP */;
+		};
+		834D68E331651AFEE31F3D05 /* SlurmWidget */ = {
+			isa = PBXTargetDependency;
+			target = 9F299A618B7B629CB5123658 /* SlurmWidget */;
+			targetProxy = 3B50BD7D1FCBB23E68F3FC3B /* SlurmWidget */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		5B810BFBC64E9AADA205F12F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Store/Build/SnapshotReaders.entitlements;
+				INFOPLIST_FILE = "Store/Build/MCP-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = org.slurmmonitor.desktop.mcp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		75FFB060841FAF7C3F42DFF1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10;
+				ENABLE_HARDENED_RUNTIME = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_SWIFT_FLAGS = "$(inherited) -parse-as-library";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG APP_STORE";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		7D0D8A678DFC5A3FFD797A6C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Store/Build/SlurmMonitor.entitlements;
+				EXECUTABLE_NAME = SlurmMonitor;
+				INFOPLIST_FILE = "Store/Build/App-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = org.slurmmonitor.desktop;
+				PRODUCT_NAME = "Slurm Monitor";
+				SKIP_INSTALL = NO;
+			};
+			name = Debug;
+		};
+		94FE69359BE4A7C996E58318 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Store/Build/SnapshotReaders.entitlements;
+				INFOPLIST_FILE = "Store/Build/Widget-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = org.slurmmonitor.desktop.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		A18BF507BFF1094D18EA71A1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Store/Build/SlurmAskpass.entitlements;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				OTHER_CODE_SIGN_FLAGS = "$(inherited) -i $(PRODUCT_BUNDLE_IDENTIFIER)";
+				PRODUCT_BUNDLE_IDENTIFIER = org.slurmmonitor.desktop.askpass;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+			};
+			name = Debug;
+		};
+		4321A4D108922FCC85168AB5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Store/Build/SnapshotReaders.entitlements;
+				INFOPLIST_FILE = "Store/Build/Widget-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = org.slurmmonitor.desktop.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		59317AF01DFD2BF0A9B241E9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10;
+				ENABLE_HARDENED_RUNTIME = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_SWIFT_FLAGS = "$(inherited) -parse-as-library";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_VERSION = 6.0;
+				ARCHS = (
+					arm64,
+					x86_64,
+				);
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ONLY_ACTIVE_ARCH = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APP_STORE";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		B433B00B7D28295FBB9BD9B5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Store/Build/SnapshotReaders.entitlements;
+				INFOPLIST_FILE = "Store/Build/MCP-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = org.slurmmonitor.desktop.mcp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		BA03BA6A19E98D7AD2BE7CC3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Store/Build/SlurmAskpass.entitlements;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				OTHER_CODE_SIGN_FLAGS = "$(inherited) -i $(PRODUCT_BUNDLE_IDENTIFIER)";
+				PRODUCT_BUNDLE_IDENTIFIER = org.slurmmonitor.desktop.askpass;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+			};
+			name = Release;
+		};
+		D3232AE701F85597714492B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Store/Build/SlurmMonitor.entitlements;
+				EXECUTABLE_NAME = SlurmMonitor;
+				INFOPLIST_FILE = "Store/Build/App-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = org.slurmmonitor.desktop;
+				PRODUCT_NAME = "Slurm Monitor";
+				SKIP_INSTALL = NO;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9115DFAA305FF8DA0F2795BB /* Build configuration list for PBXNativeTarget SlurmAskpass */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A18BF507BFF1094D18EA71A1 /* Debug */,
+				BA03BA6A19E98D7AD2BE7CC3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		13040F11C590CC21C947CDBC /* Build configuration list for PBXNativeTarget SlurmMCP */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5B810BFBC64E9AADA205F12F /* Debug */,
+				B433B00B7D28295FBB9BD9B5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB6F8449A12B9C590AFF21E2 /* Build configuration list for PBXNativeTarget SlurmMonitor */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D0D8A678DFC5A3FFD797A6C /* Debug */,
+				D3232AE701F85597714492B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		100F8A8C3509F1A9AFE23045 /* Build configuration list for PBXNativeTarget SlurmWidget */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				94FE69359BE4A7C996E58318 /* Debug */,
+				4321A4D108922FCC85168AB5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EA0E93DA8C4662C642EDDBE6 /* Build configuration list for PBXProject SlurmMonitor */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				75FFB060841FAF7C3F42DFF1 /* Debug */,
+				59317AF01DFD2BF0A9B241E9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 007FBF25E6166F4BF89346EE /* Project object */;
+}

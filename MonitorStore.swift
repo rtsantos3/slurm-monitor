@@ -44,6 +44,9 @@ final class MonitorStore {
         reportTask?.cancel()
         storageTask?.cancel()
         loginTask?.cancel()
+        #if APP_STORE
+        StoreSSH.disconnect(state.settings.host)
+        #endif
     }
 
     private func scheduleNext() {
@@ -64,6 +67,9 @@ final class MonitorStore {
         guard settings != old else { return }
         let connectionChanged = old.host != settings.host || old.user != settings.user || old.account != settings.account
         if connectionChanged {
+            #if APP_STORE
+            if old.host != settings.host { StoreSSH.disconnect(old.host) }
+            #endif
             reportTask?.cancel()
             loginTask?.cancel()
             isRefreshing = false
@@ -160,6 +166,27 @@ final class MonitorStore {
 
     func authenticate() {
         guard !isWaitingForLogin, !state.settings.host.isEmpty else { return }
+        #if APP_STORE
+        let settings = state.settings
+        reportTask?.cancel()
+        isRefreshing = false
+        isWaitingForLogin = true
+        scheduleNext()
+        loginTask = Task {
+            do {
+                try await Remote.authenticate(settings)
+                try Task.checkCancellation()
+                needsLogin = false
+                isWaitingForLogin = false
+                refresh()
+            } catch {
+                guard !Task.isCancelled else { return }
+                isWaitingForLogin = false
+                localError = error.localizedDescription
+                scheduleNext()
+            }
+        }
+        #else
         do {
             let settings = state.settings
             let command = try Remote.authenticationCommand(settings)
@@ -204,6 +231,7 @@ final class MonitorStore {
         } catch {
             localError = error.localizedDescription
         }
+        #endif
     }
 
     private func persist() {
@@ -215,6 +243,7 @@ final class MonitorStore {
     }
 }
 
+#if !APP_STORE
 func sshHosts() -> [String] {
     let home = FileManager.default.homeDirectoryForCurrentUser
     let ssh = home.appending(path: ".ssh", directoryHint: .isDirectory)
@@ -249,3 +278,4 @@ func sshHosts() -> [String] {
     read(ssh.appending(path: "config"))
     return hosts.sorted()
 }
+#endif

@@ -11,9 +11,12 @@ struct Dashboard<ClusterActions: View>: View {
     let store: MonitorStore
     let size: PanelOverviewSize
     @Binding var tab: DashboardTab
-    let openSettings: () -> Void
-    let openStorageSettings: () -> Void
+    let openSettings: (() -> Void)?
+    let openStorageSettings: (() -> Void)?
     let onClose: () -> Void
+    #if APP_STORE
+    var isOfflineExample = false
+    #endif
     @ViewBuilder var clusterActions: () -> ClusterActions
     @ValueState private var failuresOnly = false
     @ValueState private var logJobID: String?
@@ -35,10 +38,14 @@ struct Dashboard<ClusterActions: View>: View {
                 case .details:
                     details(snapshot)
                 case .logs:
-                    LogsPanel(snapshot: snapshot, settings: store.state.settings, jobID: $logJobID)
-                        .onAppear {
-                            if logJobID == nil { logJobID = snapshot.running.first?.id ?? snapshot.failures.first?.jobID }
-                        }
+                    #if APP_STORE
+                    if isOfflineExample {
+                        ContentUnavailableView("Logs unavailable offline", systemImage: "doc.text",
+                                               description: Text("This example has no remote files. Connect your own cluster to read job logs."))
+                    } else { logs(snapshot) }
+                    #else
+                    logs(snapshot)
+                    #endif
                 case .cron:
                     ScrollView { cron(snapshot.schedules, notice: snapshot.cronNotice) }
                 }
@@ -46,9 +53,13 @@ struct Dashboard<ClusterActions: View>: View {
                 ContentUnavailableView {
                     Label(store.state.settings.host.isEmpty ? "Connect to Slurm" : "No cluster snapshot", systemImage: "server.rack")
                 } description: {
+                    #if APP_STORE
+                    Text(store.state.settings.host.isEmpty ? "Enter your cluster’s SSH connection details, or explore the offline example in Connection Settings." : "Refresh to try again, or choose SSH Login from Cluster Options to authenticate.")
+                    #else
                     Text(store.state.settings.host.isEmpty ? "Use your macOS SSH configuration to connect to a cluster." : "Refresh to try again, or log in if SSH requires a password or MFA.")
+                    #endif
                 } actions: {
-                    Button("Connection Settings…", action: openSettings).buttonStyle(.borderedProminent)
+                    if let openSettings { Button("Connection Settings…", action: openSettings).buttonStyle(.borderedProminent) }
                 }
             }
             controls
@@ -61,6 +72,13 @@ struct Dashboard<ClusterActions: View>: View {
         .alert("Slurm Monitor", isPresented: Binding(get: { store.localError != nil }, set: { if !$0 { store.localError = nil } })) {
             Button("OK") { store.localError = nil }
         } message: { Text(store.localError ?? "") }
+    }
+
+    private func logs(_ snapshot: Snapshot) -> some View {
+        LogsPanel(snapshot: snapshot, settings: store.state.settings, jobID: $logJobID)
+            .onAppear {
+                if logJobID == nil { logJobID = snapshot.running.first?.id ?? snapshot.failures.first?.jobID }
+            }
     }
 
     private func details(_ snapshot: Snapshot) -> some View {
@@ -115,7 +133,7 @@ struct Dashboard<ClusterActions: View>: View {
             Menu {
                 Button("SSH Login…") { store.authenticate() }
                     .disabled(store.state.settings.host.isEmpty || store.isWaitingForLogin)
-                Button("Edit Cluster…", action: openSettings).keyboardShortcut(",")
+                if let openSettings { Button("Edit Cluster…", action: openSettings).keyboardShortcut(",") }
                 if tab == .details { Toggle("Failures only", isOn: $failuresOnly) }
                 Divider()
                 clusterActions()
@@ -235,7 +253,7 @@ struct Dashboard<ClusterActions: View>: View {
 
 struct StorageUsage: View {
     let store: MonitorStore
-    let openSettings: () -> Void
+    let openSettings: (() -> Void)?
 
     var body: some View {
         let state = store.state
@@ -243,10 +261,12 @@ struct StorageUsage: View {
         HStack {
             Label("Storage", systemImage: "internaldrive").foregroundStyle(monitorAccent)
             Spacer(minLength: 0)
-            Button("Storage Settings…", action: openSettings)
-            .buttonStyle(.link)
-            .accessibilityLabel("Storage Settings")
-            .help("Change storage paths, warning, and cap")
+            if let openSettings {
+                Button("Storage Settings…", action: openSettings)
+                    .buttonStyle(.link)
+                    .accessibilityLabel("Storage Settings")
+                    .help("Change storage paths, warning, and cap")
+            }
         }
         Text("Warn \(state.settings.warnTB.formatted()) TB · cap \(state.settings.capTB.formatted()) TB")
             .foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
@@ -324,14 +344,34 @@ struct SetupView: View {
     @ValueState private var paths: String
     @ValueState private var refreshMinutes: Double
     @ValueState private var saveFailed = false
+    #if APP_STORE
+    private let exploreExample: (() -> Void)?
+    @ValueState private var hasSSHFolder: Bool
+    @ValueState private var sshFolderError: String?
+    @ValueState private var resetTrust = false
+    @ValueState private var aliases: [String]
+    #else
     private let aliases: [String]
+    #endif
 
     init(title: String, settings: MonitorSettings, defaults: [String] = [], storageOnly: Bool = false,
-         save: @escaping (MonitorSettings) -> Bool) {
+         exploreExample: (() -> Void)? = nil, save: @escaping (MonitorSettings) -> Bool) {
         self.title = title
         self.defaults = defaults
         self.storageOnly = storageOnly
+        #if APP_STORE
+        self.exploreExample = exploreExample
+        _hasSSHFolder = State(initialValue: StoreSSH.hasFolder)
+        do {
+            _aliases = State(initialValue: storageOnly ? [] : try StoreSSH.aliases())
+            _sshFolderError = State(initialValue: nil)
+        } catch {
+            _aliases = State(initialValue: [])
+            _sshFolderError = State(initialValue: error.localizedDescription)
+        }
+        #else
         aliases = storageOnly ? [] : sshHosts()
+        #endif
         self.save = save
         _draft = State(initialValue: settings)
         _paths = State(initialValue: settings.storagePaths.joined(separator: "\n"))
@@ -358,9 +398,40 @@ struct SetupView: View {
             if !storageOnly {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Set up SSH").font(.headline)
+                    #if APP_STORE
+                    Text("Enter user@hostname for password or MFA login. Save, then choose SSH Login… in Cluster Options. Verify a new host’s fingerprint with your administrator before trusting it.")
+                    Text("For aliases, keys or ProxyJump, choose a trusted SSH folder for all clusters. Use a simple config with Host, HostName, User, Port, ProxyJump and IdentityFile. Includes, commands, system agents and Keychain are not supported.")
+                    HStack {
+                        Button(hasSSHFolder ? "Change SSH Folder…" : "Choose SSH Folder…") {
+                            do {
+                                guard try StoreSSH.chooseFolder() else { return }
+                                hasSSHFolder = true
+                                aliases = try StoreSSH.aliases()
+                                sshFolderError = nil
+                            } catch { sshFolderError = error.localizedDescription }
+                        }
+                        if hasSSHFolder {
+                            Button("Forget Folder") {
+                                StoreSSH.forgetFolder()
+                                aliases = []; hasSSHFolder = false; sshFolderError = nil
+                            }
+                        }
+                        Button("Reset Host Trust…") { resetTrust = true }
+                            .confirmationDialog("Forget all verified SSH host keys?", isPresented: $resetTrust) {
+                                Button("Disconnect and Forget All Host Keys", role: .destructive) {
+                                    do { try StoreSSH.forgetTrustedKeys(); sshFolderError = nil }
+                                    catch { sshFolderError = error.localizedDescription }
+                                }
+                            } message: {
+                                Text("All SSH sessions will close. Verify each new fingerprint with your administrator before trusting it again.")
+                            }
+                    }
+                    if let sshFolderError { Text(sshFolderError).foregroundStyle(.yellow) }
+                    #else
                     Text("First connect in Terminal with `ssh user@login.example.org` or `ssh my-cluster`. Verify a new host fingerprint with your cluster administrator before accepting it. For a custom port or jump host, use an alias from `~/.ssh/config`.")
                     Text("Set up a cluster").font(.headline)
                     Text("Enter the same SSH destination below. Leave Cluster user and Slurm account blank to detect them. Select Save & Connect. If the dashboard asks for authentication, select SSH Login… and complete the prompts in Terminal.")
+                    #endif
                 }
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -396,6 +467,9 @@ struct SetupView: View {
                 .foregroundStyle(.secondary)
             if saveFailed { Text("Could not save this cluster.").foregroundStyle(.yellow) }
             HStack {
+                #if APP_STORE
+                if let exploreExample, !storageOnly { Button("Explore Offline Example", action: exploreExample) }
+                #endif
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button(storageOnly ? "Save" : "Save & Connect") {

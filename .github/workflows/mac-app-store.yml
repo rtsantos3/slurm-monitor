@@ -1,0 +1,27 @@
+name: Mac App Store archive
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: store-archive-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  archive:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Show toolchain
+        run: xcodebuild -version
+      - name: Check listing configuration
+        run: ruby -c fastlane/Deliverfile
+      - name: Test collector and parsers
+        run: make test
+      - name: Archive and inspect Store app, widget and helpers without signing
+        run: make store-check

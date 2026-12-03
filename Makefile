@@ -41,3 +41,22 @@ test:
 	'$(BUILD)/parser-tests'
 	/bin/bash -n cluster-read.sh
 	plutil -lint App-Info.plist Widget-Info.plist Widget.entitlements
+
+.PHONY: store-check store-archive store-upload store-listing store-submit
+store-check:
+	python3 Store/check-assets.py
+	sh Store/Tests/check-sharing.sh
+	/bin/bash Store/release.sh check
+
+store-archive:
+	/bin/bash Store/release.sh archive
+
+store-upload:
+	/bin/bash Store/release.sh upload
+
+store-listing:
+	python3 Store/check-assets.py
+	SUBMIT_REVIEW=0 fastlane deliver --platform osx
+
+store-submit:
+	SUBMIT_REVIEW=1 fastlane deliver --platform osx

@@ -1,2 +1,10 @@
 .build/
 .DS_Store
+xcuserdata/
+*.p8
+*.p12
+*.provisionprofile
+*.mobileprovision
+*.xcarchive/
+fastlane/report.xml
+fastlane/Preview.html
