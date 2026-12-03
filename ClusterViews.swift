@@ -150,7 +150,7 @@ private struct ClusterPicker: View {
     let select: @MainActor @Sendable (UUID) -> Void
 
     var body: some View {
-        Picker("Cluster", selection: Binding(get: { selected }, set: select)) {
+        Picker("Cluster", selection: Binding(get: { selected }, set: { id in select(id) })) {
             ForEach(workspace.stores, id: \.id) { store in
                 Text(store.label).tag(store.id)
             }
