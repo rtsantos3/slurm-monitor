@@ -36,7 +36,8 @@ struct ClusterMenu: View {
                         .disabled(store.state.settings.host.isEmpty)
                     Button("SSH Login…") { store.authenticate() }
                         .disabled(store.state.settings.host.isEmpty || store.isWaitingForLogin)
-                    Toggle("Launch at Login", isOn: Binding(get: { workspace.loginEnabled }, set: workspace.updateLogin))
+                    Toggle("Launch at Login", isOn: Binding(get: { workspace.loginEnabled },
+                                                             set: { enabled in workspace.updateLogin(enabled) }))
                     Link("Privacy Policy", destination: URL(string: "https://github.com/rtsantos3/slurm-monitor/blob/main/PRIVACY.md")!)
                     Link("Support", destination: URL(string: "https://github.com/rtsantos3/slurm-monitor/issues")!)
                     Button("Quit Slurm Monitor") { NSApp.terminate(nil) }.keyboardShortcut("q")
