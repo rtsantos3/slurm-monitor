@@ -13,7 +13,7 @@ subtitle({ 'en-US' => 'Your cluster on your desktop' })
 description({ 'en-US' => <<~TEXT.strip })
   See what your Slurm jobs are doing without keeping a terminal open. Slurm Monitor connects directly to your cluster over SSH and shows running and pending jobs, CPU and memory allocation, storage use, recent failures, and recurring jobs.
 
-  Add a Small, Medium, or Large desktop widget for a quick check. Open the dashboard from the menu bar to read the full queue, inspect a job's output, or switch clusters. When a connection is unavailable, the monitor keeps the last reading and shows its age.
+  Add a Small, Medium, Large, or Extra Large desktop widget for a quick check. Extra Large shows resource readings and running jobs side by side with more room for names and values. Open the dashboard from the menu bar to read the full queue, inspect a job's output, or switch clusters. When a connection is unavailable, the monitor keeps the last reading and shows its age.
 
   Try the offline example without a cluster account. To monitor your own jobs, you need SSH access to a Slurm cluster with accounting enabled. Some metrics, logs, and schedules depend on your cluster's configuration and permissions. The app does not submit, cancel, or modify jobs.
 

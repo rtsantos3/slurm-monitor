@@ -55,7 +55,7 @@ private struct SlurmWidgetView: View {
 
     private var size: PanelOverviewSize {
         switch family {
-        case .systemLarge: .large
+        case .systemLarge, .systemExtraLarge: .large
         case .systemMedium: .medium
         default: .small
         }
@@ -77,6 +77,6 @@ struct SlurmWidget: Widget {
             .configurationDisplayName("Slurm Monitor")
             .description("Account limits, storage, and job queues for the selected cluster.")
             .contentMarginsDisabled()
-            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
     }
 }
